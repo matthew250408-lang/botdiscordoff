@@ -505,17 +505,17 @@
                 
                 // Actives
                 document.getElementById('timeline-active-list').innerHTML = (data.active || []).length > 0 
-                    ? (data.active || []).map((m) => `<div style="padding: 1rem; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center;"><div><strong>🔴 ${m.message}</strong><br><small>Début: ${new Date(m.start_time).toLocaleString('fr-FR', { timeZone: 'Europe/Brussels' })}</small></div><div style="gap: 0.5rem; display: flex;"><button onclick="openEditModal(${m._history_idx}, 'active')" style="background: #f39c12; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">✏️ Modifier</button><button onclick="markMaintenance(${m._history_idx}, 'active')" style="background: #27ae60; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">✅ Terminer</button><button onclick="deleteMaintenance(${m._history_idx}, 'active', this)" style="background: #e74c3c; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">🗑️ Supp</button></div></div>`).join('')
+                    ? (data.active || []).map((m) => `<div style="padding: 1rem; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center;"><div><strong>🔴 ${linkify(m.message)}</strong><br><small>Début: ${new Date(m.start_time).toLocaleString('fr-FR', { timeZone: 'Europe/Brussels' })}</small></div><div style="gap: 0.5rem; display: flex;"><button onclick="openEditModal(${m._history_idx}, 'active')" style="background: #f39c12; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">✏️ Modifier</button><button onclick="markMaintenance(${m._history_idx}, 'active')" style="background: #27ae60; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">✅ Terminer</button><button onclick="deleteMaintenance(${m._history_idx}, 'active', this)" style="background: #e74c3c; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">🗑️ Supp</button></div></div>`).join('')
                     : '<p>Aucune maintenance active</p>';
                 
                 // Programmées
                 document.getElementById('timeline-scheduled-list').innerHTML = (data.scheduled || []).length > 0
-                    ? (data.scheduled || []).map((m) => `<div style="padding: 1rem; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center;"><div><strong>🟡 ${m.message}</strong><br><small>Programmée: ${new Date(m.scheduled_time).toLocaleString('fr-FR', { timeZone: 'Europe/Brussels' })}</small></div><div style="gap: 0.5rem; display: flex;"><button onclick="openEditModal(${m._history_idx}, 'scheduled')" style="background: #f39c12; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">✏️ Modifier</button><button onclick="markMaintenance(${m._history_idx}, 'scheduled')" style="background: #27ae60; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">✅ Lancer</button><button onclick="deleteMaintenance(${m._history_idx}, 'scheduled', this)" style="background: #e74c3c; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">🗑️ Supp</button></div></div>`).join('')
+                    ? (data.scheduled || []).map((m) => `<div style="padding: 1rem; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center;"><div><strong>🟡 ${linkify(m.message)}</strong><br><small>Programmée: ${new Date(m.scheduled_time).toLocaleString('fr-FR', { timeZone: 'Europe/Brussels' })}</small></div><div style="gap: 0.5rem; display: flex;"><button onclick="openEditModal(${m._history_idx}, 'scheduled')" style="background: #f39c12; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">✏️ Modifier</button><button onclick="markMaintenance(${m._history_idx}, 'scheduled')" style="background: #27ae60; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">✅ Lancer</button><button onclick="deleteMaintenance(${m._history_idx}, 'scheduled', this)" style="background: #e74c3c; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">🗑️ Supp</button></div></div>`).join('')
                     : '<p>Aucune maintenance programmée</p>';
                 
                 // Terminées
                 document.getElementById('timeline-completed-list').innerHTML = (data.completed || []).length > 0
-                    ? (data.completed || []).map((m) => `<div style="padding: 1rem; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center;"><div><strong>✅ ${m.message}</strong><br><small>Durée: ${m.end_actual ? Math.round((new Date(m.end_actual) - new Date(m.start_time)) / 60000) + ' min' : 'N/A'}</small></div><div><button onclick="deleteMaintenance(${m._history_idx}, 'completed', this)" style="background: #e74c3c; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">🗑️ Supp</button></div></div>`).join('')
+                    ? (data.completed || []).map((m) => `<div style="padding: 1rem; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center;"><div><strong>✅ ${linkify(m.message)}</strong><br><small>Durée: ${m.end_actual ? Math.round((new Date(m.end_actual) - new Date(m.start_time)) / 60000) + ' min' : 'N/A'}</small></div><div><button onclick="deleteMaintenance(${m._history_idx}, 'completed', this)" style="background: #e74c3c; color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">🗑️ Supp</button></div></div>`).join('')
                     : '<p>Aucune maintenance terminée</p>';
             } catch (e) {
                 console.error('Erreur timeline:', e);
@@ -597,7 +597,7 @@
                 
                 // Maintenances programmées
                 const scheduledHTML = (data.scheduled || []).length > 0
-                    ? (data.scheduled || []).map(m => `<div style="padding: 1rem; border-left: 4px solid #f39c12; background: white; margin-bottom: 1rem; border-radius: 4px;"><strong>🟡 ${m.message}</strong><br><small>📅 ${new Date(m.scheduled_time).toLocaleString('fr-FR', { timeZone: 'Europe/Brussels' })}</small></div>`).join('')
+                    ? (data.scheduled || []).map(m => `<div style="padding: 1rem; border-left: 4px solid #f39c12; background: white; margin-bottom: 1rem; border-radius: 4px;"><strong>🟡 ${linkify(m.message)}</strong><br><small>📅 ${new Date(m.scheduled_time).toLocaleString('fr-FR', { timeZone: 'Europe/Brussels' })}</small></div>`).join('')
                     : '<p style="color: #999;">Aucune maintenance programmée</p>';
                 document.getElementById('maint-section-scheduled').innerHTML = scheduledHTML;
                 
@@ -607,7 +607,7 @@
                     ? history.map(m => {
                         const status = m.status === 'completed' ? '✅' : '🔴';
                         const duration = m.end_actual ? Math.round((new Date(m.end_actual) - new Date(m.start_time)) / 60000) + ' min' : 'En cours';
-                        return `<div style="padding: 1rem; border-left: 4px solid ${m.status === 'completed' ? '#27ae60' : '#e74c3c'}; background: white; margin-bottom: 1rem; border-radius: 4px;"><strong>${status} ${m.message}</strong><br><small>⏰ ${new Date(m.start_time).toLocaleString('fr-FR', { timeZone: 'Europe/Brussels' })} - ${duration}</small></div>`;
+                        return `<div style="padding: 1rem; border-left: 4px solid ${m.status === 'completed' ? '#27ae60' : '#e74c3c'}; background: white; margin-bottom: 1rem; border-radius: 4px;"><strong>${status} ${linkify(m.message)}</strong><br><small>⏰ ${new Date(m.start_time).toLocaleString('fr-FR', { timeZone: 'Europe/Brussels' })} - ${duration}</small></div>`;
                     }).join('')
                     : '<p style="color: #999;">Aucune maintenance dans l\'historique</p>';
                 document.getElementById('maint-section-history').innerHTML = historyHTML;
@@ -1087,6 +1087,14 @@
   </div>
 </div>
 <script>
+
+function linkify(text) {
+    if (!text) return '';
+    return String(text).replace(
+        /(https?:\/\/[^\s<>"']+)/g,
+        '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;word-break:break-all;">$1</a>'
+    );
+}
 let _modalResolve = null;
 function showConfirm(msg) {
     return new Promise(resolve => {
