@@ -92,7 +92,7 @@ class PromoCog(commands.Cog):
         billing: app_commands.Choice[str],
         prix: str,
         fin: str,
-        label: str = "🏷️ Promotion spéciale",
+        label: str = "🏷️ Promotion",
     ):
         if not self._is_owner(interaction):
             await interaction.response.send_message(
@@ -155,15 +155,15 @@ class PromoCog(commands.Cog):
     async def promo_desactiver(self, interaction: discord.Interaction):
         if not self._is_owner(interaction):
             await interaction.response.send_message(
-                "🔒 Cette commande est réservée au propriétaire du bot.", ephemeral=True
+                "🔒 Cette commande est réservée au propriétaire du bot.", ephemeral=False
             )
             return
         promo = get_promo()
         if not promo:
-            await interaction.response.send_message("ℹ️ Aucune promotion active.", ephemeral=True)
+            await interaction.response.send_message("ℹ️ Aucune promotion active.", ephemeral=False)
             return
         clear_promo()
-        await interaction.response.send_message("✅ Promotion désactivée. Les prix normaux sont rétablis.", ephemeral=True)
+        await interaction.response.send_message("✅ Promotion désactivée. Les prix normaux sont rétablis.", ephemeral=False)
         logger.info("Promo désactivée par %s", interaction.user)
 
     # -------------------------------------------------------------------------
@@ -173,13 +173,13 @@ class PromoCog(commands.Cog):
     async def promo_statut(self, interaction: discord.Interaction):
         if not self._is_owner(interaction):
             await interaction.response.send_message(
-                "🔒 Cette commande est réservée au propriétaire du bot.", ephemeral=True
+                "🔒 Cette commande est réservée au propriétaire du bot.", ephemeral=False
             )
             return
 
         promo = get_promo()
         if not promo:
-            await interaction.response.send_message("ℹ️ Aucune promotion active en ce moment.", ephemeral=True)
+            await interaction.response.send_message("ℹ️ Aucune promotion active en ce moment.", ephemeral=False)
             return
 
         end_ts = None
@@ -198,17 +198,17 @@ class PromoCog(commands.Cog):
             )
 
         embed = discord.Embed(
-            title=f"📊 Promotion active — {promo.get('label', '')}",
+            title=f"📊 Status Promotion — {promo.get('label', '')}",
             description="\n".join(lines) if lines else "Aucun article.",
             color=0xf39c12,
         )
         if end_ts:
             embed.add_field(
-                name="⏰ Fin",
-                value=f"<t:{end_ts}:F>\n⏳ <t:{end_ts}:R>",
+                name="⏰ Fin prévu le",
+                value=f"<t:{end_ts}:F> ⏳",
                 inline=False,
             )
-        await interaction.response.send_message(embed=embed, ephemeral=True)
+        await interaction.response.send_message(embed=embed, ephemeral=False)
 
 
 async def setup(bot: commands.Bot):

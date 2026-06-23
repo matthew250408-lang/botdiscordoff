@@ -642,7 +642,7 @@ class General(commands.Cog):
                 inline=False
             )
 
-        status_url = "https://a7a54eed-3c9d-44cc-9bb5-f542e450c08d-00-7wjyd8rom8cz.janeway.replit.dev/status"
+        status_url = "https://26439f25-759a-4aef-88be-0110cb82a6f6-00-142vrfb9pgave.picard.replit.dev/status"
         embed.set_footer(text="Miaouscle Bot • Mis à jour")
         view = discord.ui.View()
         view.add_item(discord.ui.Button(label="Voir le statut complet", url=status_url, emoji="🌐"))
@@ -653,7 +653,7 @@ class General(commands.Cog):
         """Accès direct au dashboard."""
         url = "https://a7a54eed-3c9d-44cc-9bb5-f542e450c08d-00-7wjyd8rom8cz.janeway.replit.dev/home"
         if interaction.guild:
-            url = f"https://a7a54eed-3c9d-44cc-9bb5-f542e450c08d-00-7wjyd8rom8cz.janeway.replit.dev/user/server/{interaction.guild.id}"
+            url = f"https://26439f25-759a-4aef-88be-0110cb82a6f6-00-142vrfb9pgave.picard.replit.dev/dashboard{interaction.guild.id}"
         embed = discord.Embed(
             title="🎯 Dashboard Miaouscle Bot",
             description=f"Gérez votre serveur via le panel web.\n\n🔗 [Accéder au Panel]({url})",
@@ -769,7 +769,7 @@ class General(commands.Cog):
         embed.set_thumbnail(url=interaction.client.user.display_avatar.url if interaction.client.user else None)
 
         view = discord.ui.View()
-        premium_url = "https://a7a54eed-3c9d-44cc-9bb5-f542e450c08d-00-7wjyd8rom8cz.janeway.replit.dev/premium"
+        premium_url = "https://26439f25-759a-4aef-88be-0110cb82a6f6-00-142vrfb9pgave.picard.replit.dev/premium"
         view.add_item(discord.ui.Button(label="🛒 Souscrire maintenant", url=premium_url, style=discord.ButtonStyle.link))
         view.add_item(discord.ui.Button(label="Serveur de support", url=SUPPORT_URL, style=discord.ButtonStyle.link))
         await interaction.response.send_message(embed=embed, view=view)

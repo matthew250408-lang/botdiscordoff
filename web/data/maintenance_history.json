@@ -166,7 +166,15 @@
     "message": "🔧 Le site est en maintenance. \nPlus d'info via ce lien  : https://85d19d36-adf8-405a-ba34-b977941b5e44-00-b865udf963fa.riker.replit.dev/api/maintenance",
     "scheduled_time": "2026-06-23T13:00:00.000Z",
     "end_time": "2026-06-23T14:00:00.000Z",
-    "status": "active",
-    "start_time": "2026-06-23T13:00:00.517469Z"
+    "status": "completed",
+    "start_time": "2026-06-23T13:00:00.517469Z",
+    "end_actual": "2026-06-23T14:00:00.671585Z"
+  },
+  {
+    "type": "scheduled",
+    "message": "🔧 Le site est en maintenance. \nSuite de la maintenance du 23/06/2026 \n⛓️‍💥 https://85d19d36-adf8-405a-ba34-b977941b5e44-00-b865udf963fa.riker.replit.dev/api/maintenance",
+    "scheduled_time": "2026-06-24T01:00:00.000Z",
+    "end_time": "2026-06-24T02:25:00.000Z",
+    "status": "scheduled"
   }
 ]
