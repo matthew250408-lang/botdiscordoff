@@ -561,33 +561,48 @@ class General(commands.Cog):
         bot_maintenance = bot_data.get('active', False)
         site_maintenance = site_data.get('active', False)
 
+        def _ts(iso: str | None) -> str | None:
+            """Convertit une ISO string en timestamp Discord ou None."""
+            if not iso:
+                return None
+            try:
+                dt = datetime.fromisoformat(iso.replace('Z', '+00:00'))
+                return str(int(dt.timestamp()))
+            except Exception:
+                return None
+
+        def _maint_detail(data: dict) -> str:
+            """Construit les lignes début/fin pour un bloc de maintenance actif."""
+            lines = []
+            start_ts = _ts(data.get('start_time'))
+            end_ts = _ts(data.get('end_time'))
+            if start_ts:
+                lines.append(f"   ↳ Début : <t:{start_ts}:F>")
+            if end_ts:
+                lines.append(f"   ↳ Fin prévue : <t:{end_ts}:F> (<t:{end_ts}:R>)")
+            return "\n".join(lines)
+
         # Statut bot
         bot_latency = round(self.bot.latency * 1000)
         if bot_maintenance:
             bot_status = "🟡 En maintenance"
-            bot_color = 0xf39c12
+            detail = _maint_detail(bot_data)
+            if detail:
+                bot_status += "\n" + detail
         else:
-            bot_status = f"🟢 Opérationnel ({bot_latency}ms)"
-            bot_color = 0x27ae60
+            bot_status = f"🟢 Opérationnel ({bot_latency} ms)"
 
         # Statut site
         if site_maintenance:
             site_status = "🟡 En maintenance"
-            site_end = site_data.get('end_time')
-            if site_end:
-                try:
-                    end_dt = datetime.fromisoformat(site_end.replace('Z', '+00:00'))
-                    site_status += f"\n   ↳ Fin prévue: <t:{int(end_dt.timestamp())}:R>"
-                except Exception:
-                    pass
+            detail = _maint_detail(site_data)
+            if detail:
+                site_status += "\n" + detail
         else:
             site_status = "🟢 Opérationnel"
 
         # Couleur globale de l'embed
-        if bot_maintenance or site_maintenance:
-            embed_color = 0xf39c12
-        else:
-            embed_color = 0x27ae60
+        embed_color = 0xf39c12 if (bot_maintenance or site_maintenance) else 0x27ae60
 
         embed = discord.Embed(
             title="📡 Statut — Miaouscle Bot",
@@ -598,30 +613,39 @@ class General(commands.Cog):
         embed.add_field(name="🤖 Bot Discord", value=bot_status, inline=True)
         embed.add_field(name="🌐 Site Web", value=site_status, inline=True)
 
-        # Maintenances programmées (site uniquement, futures)
+        # Maintenances programmées (futures) — affiche chacune avec son heure
         now = datetime.now(timezone.utc)
-        has_scheduled = False
+        scheduled_lines = []
         for item in history:
-            if item.get('type') == 'scheduled' and item.get('status') == 'scheduled':
-                scheduled_time = item.get('scheduled_time')
-                if scheduled_time:
+            if item.get('status') == 'scheduled':
+                sched_ts = _ts(item.get('scheduled_time'))
+                end_ts = _ts(item.get('end_time'))
+                if sched_ts:
                     try:
-                        sched_dt = datetime.fromisoformat(scheduled_time.replace('Z', '+00:00'))
-                        if sched_dt > now:
-                            has_scheduled = True
-                            break
+                        sched_dt = datetime.fromisoformat(
+                            item['scheduled_time'].replace('Z', '+00:00')
+                        )
+                        if sched_dt <= now:
+                            continue
                     except Exception:
                         pass
+                    msg = item.get('message', '').split('\n')[0][:60]
+                    line = f"• <t:{sched_ts}:F>"
+                    if end_ts:
+                        line += f" → <t:{end_ts}:t>"
+                    if msg:
+                        line += f"\n  _{msg}_"
+                    scheduled_lines.append(line)
 
-        if has_scheduled:
+        if scheduled_lines:
             embed.add_field(
-                name="📅 Prochaines maintenances du site",
-                value="[Voir les maintenances prévues](https://85d19d36-adf8-405a-ba34-b977941b5e44-00-b865udf963fa.riker.replit.dev/api/maintenance)",
+                name="📅 Maintenances programmées",
+                value="\n".join(scheduled_lines[:5]),
                 inline=False
             )
 
         status_url = "https://a7a54eed-3c9d-44cc-9bb5-f542e450c08d-00-7wjyd8rom8cz.janeway.replit.dev/status"
-        embed.set_footer(text=f"Miaouscle Bot v12.8.0 • Mis à jour")
+        embed.set_footer(text="Miaouscle Bot • Mis à jour")
         view = discord.ui.View()
         view.add_item(discord.ui.Button(label="Voir le statut complet", url=status_url, emoji="🌐"))
         await interaction.followup.send(embed=embed, view=view)
