@@ -1,45 +1,58 @@
-# [Project name]
+# Miaouscle Bot
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Bot Discord multilingue (FR/EN/ES/DE) avec dashboard web, modération, niveaux XP, tickets, et système premium.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- **Discord Bot** — workflow `Discord Bot` → `python main.py`
+- **Web Dashboard** — workflow `Web Dashboard` → `cd web && python app.py` (port 5000)
+- **Arrêter/Redémarrer** — via l'onglet Workflows dans Replit
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Python 3.11, discord.py 2.x, Flask 3.x
+- PostgreSQL (Replit DB) via psycopg3 — `DATABASE_URL` auto-configuré
+- OAuth2 Discord pour l'authentification du dashboard
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `main.py` — Entry point du bot Discord
+- `cogs/` — Modules de commandes (admin, modération, niveaux, tickets, premium…)
+- `utils/` — Utilitaires (database, premium, logger, translations, payments…)
+- `web/app.py` — Dashboard web Flask (OAuth2 Discord)
+- `web/templates/` — Pages HTML du dashboard
+- `translations/` — Fichiers de traduction (fr/en/es/de)
+- `data/` — Données JSON (XP, avertissements…)
+- `config.json` — Configs serveurs (miroir legacy de PostgreSQL)
+- `version.json` / `version.txt` — Version courante du bot
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Les configs serveur sont stockées en PostgreSQL (table `server_configs`) avec fallback JSON local
+- Le verrou singleton (`utils/singleton_lock.py`) empêche 2 instances du bot de tourner simultanément via `pg_try_advisory_lock`
+- Les rôles Premium sont synchronisés automatiquement toutes les 5 min + au join + après chaque grant/revoke
+- La maintenance BOT et SITE sont indépendantes — le bot peut être en maintenance sans bloquer le site
 
-## Product
+## Secrets requis
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- `DISCORD_TOKEN` — Token du bot (Portail développeur Discord > Bot)
+- `DISCORD_CLIENT_SECRET` — Secret OAuth2 (Portail développeur Discord > OAuth2)
+- `DATABASE_URL` — Auto-configuré par Replit (PostgreSQL)
+- `OWNER_PASSWORD` — Mot de passe admin dashboard (défaut: @user-1234@)
+- `DISCORD_CLIENT_ID` — ID de l'application Discord (défaut: 1157699815833088001)
+
+## OAuth2 — URL de redirection à configurer
+
+Dans le portail Discord Developer (https://discord.com/developers/applications/1157699815833088001/oauth2) :
+- Ajouter l'URL de callback : `https://<ton-domaine-replit>/callback`
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Langue : français
+- Version actuelle : v13.8.10
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Toujours relancer le workflow `Discord Bot` après modification de `main.py` ou d'un cog
+- Le workflow `Web Dashboard` doit tourner en parallèle du bot pour que le dashboard soit accessible
+- Ne pas modifier `DATABASE_URL` — géré automatiquement par Replit
