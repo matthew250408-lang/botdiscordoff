@@ -1467,12 +1467,20 @@ def api_maintenance_timeline():
     if not isinstance(history, list):
         history = []
     
-    # Séparer par type
-    timeline = {
-        'active': [m for m in history if m.get('type') == 'active' and m.get('status') == 'active'],
-        'scheduled': [m for m in history if m.get('type') == 'scheduled' and m.get('status') == 'scheduled'],
-        'completed': [m for m in history if m.get('status') == 'completed']
-    }
+    # Séparer par type, en incluant l'index réel dans la liste complète
+    active = []
+    scheduled = []
+    completed = []
+    for idx, m in enumerate(history):
+        item = dict(m)
+        item['_history_idx'] = idx
+        if m.get('type') == 'active' and m.get('status') == 'active':
+            active.append(item)
+        elif m.get('type') == 'scheduled' and m.get('status') == 'scheduled':
+            scheduled.append(item)
+        elif m.get('status') == 'completed':
+            completed.append(item)
+    timeline = {'active': active, 'scheduled': scheduled, 'completed': completed}
     
     print(f"📅 Timeline: {len(timeline['active'])} active, {len(timeline['scheduled'])} scheduled, {len(timeline['completed'])} completed")
     return jsonify(timeline)
@@ -1484,17 +1492,39 @@ def mark_maintenance_complete():
         return jsonify({'error': 'Forbidden'}), 403
     
     data = request.get_json()
-    maint_type = data.get('type')
+    action_type = data.get('type')
     index = data.get('index')
     
     history = load_json('maintenance_history.json')
-    if isinstance(history, list) and 0 <= index < len(history):
-        if history[index].get('type') == maint_type:
-            import datetime
-            history[index]['status'] = 'completed'
-            history[index]['end_actual'] = datetime.datetime.now().isoformat()
-            save_json('maintenance_history.json', history)
-            return jsonify({'success': True})
+    if isinstance(history, list) and isinstance(index, int) and 0 <= index < len(history):
+        import datetime
+        item = history[index]
+        if action_type == 'scheduled':
+            # Lancer une maintenance programmée → la rendre active
+            now = datetime.datetime.utcnow().isoformat() + 'Z'
+            item['status'] = 'active'
+            item['type'] = 'active'
+            item['start_time'] = now
+            # Mettre à jour maintenance.json
+            current = load_json('maintenance.json') or {'bot': {}, 'site': {}}
+            current['site'] = {
+                'active': True,
+                'message': item.get('message', '🔧 Maintenance'),
+                'start_time': now,
+                'end_time': item.get('end_time'),
+                'show_reason': True
+            }
+            save_json('maintenance.json', current)
+        else:
+            # Terminer une maintenance active → la marquer complète
+            item['status'] = 'completed'
+            item['end_actual'] = datetime.datetime.now().isoformat()
+            # Désactiver dans maintenance.json
+            current = load_json('maintenance.json') or {'bot': {}, 'site': {}}
+            current['site'] = {'active': False, 'message': '', 'start_time': None, 'end_time': None, 'show_reason': True}
+            save_json('maintenance.json', current)
+        save_json('maintenance_history.json', history)
+        return jsonify({'success': True})
     
     return jsonify({'error': 'Not found'}), 404
 
@@ -1507,15 +1537,13 @@ def delete_maintenance():
         return jsonify({'error': 'Forbidden'}), 403
     
     data = request.get_json()
-    maint_type = data.get('type')
     index = data.get('index')
     
     history = load_json('maintenance_history.json')
-    if isinstance(history, list) and 0 <= index < len(history):
-        if history[index].get('type') == maint_type:
-            history.pop(index)
-            save_json('maintenance_history.json', history)
-            return jsonify({'success': True})
+    if isinstance(history, list) and isinstance(index, int) and 0 <= index < len(history):
+        history.pop(index)
+        save_json('maintenance_history.json', history)
+        return jsonify({'success': True})
     
     return jsonify({'error': 'Not found'}), 404
 
@@ -1528,23 +1556,20 @@ def update_maintenance():
         return jsonify({'error': 'Forbidden'}), 403
     
     data = request.get_json()
-    maint_type = data.get('type')
     index = data.get('index')
     new_datetime = data.get('datetime')
     new_message = data.get('message')
     
     history = load_json('maintenance_history.json')
-    if isinstance(history, list) and 0 <= index < len(history):
-        # Vérifier que c'est une maintenance 'scheduled' (pas 'active')
-        if history[index].get('type') == 'scheduled':
+    if isinstance(history, list) and isinstance(index, int) and 0 <= index < len(history):
+        if new_datetime:
             history[index]['scheduled_time'] = new_datetime
-            if new_message:
-                history[index]['message'] = new_message
-            save_json('maintenance_history.json', history)
-            print(f"✏️ MODIFICATION: Maintenance programmée modifiée (reste programmée)")
-            return jsonify({'success': True})
-        else:
-            return jsonify({'error': 'Can only update scheduled maintenances'}), 400
+            history[index]['end_time'] = new_datetime
+        if new_message:
+            history[index]['message'] = new_message
+        save_json('maintenance_history.json', history)
+        print(f"✏️ MODIFICATION: Maintenance #{index} modifiée")
+        return jsonify({'success': True})
     
     return jsonify({'error': 'Not found'}), 404
 
