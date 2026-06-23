@@ -11,6 +11,7 @@ from discord.ext import commands
 from discord import app_commands, Interaction, ui
 from utils.translations import get_text
 from utils.database import load_config
+from utils.promo import get_promo, get_promo_price
 from enum import Enum
 import logging
 from typing import Optional, List, Union
@@ -641,6 +642,20 @@ class General(commands.Cog):
     @app_commands.command(name="premium", description="Découvrir Miaouscle Premium et ses avantages")
     async def premium(self, interaction: discord.Interaction):
         """Aperçu des plans Premium, prix, et lien vers la boutique."""
+        promo = get_promo()
+
+        def _price_line(plan: str, billing: str, normal_eur: str) -> str:
+            """Retourne la ligne de prix : promo si active, sinon prix normal."""
+            promo_cents = get_promo_price(plan, billing) if promo else None
+            if promo_cents is not None:
+                return f"~~{normal_eur}~~ → **{promo_cents / 100:.2f} €** / mois 🏷️"
+            return f"**{normal_eur}** / mois"
+
+        p_monthly = _price_line("premium", "monthly", "2,99 €")
+        pp_monthly = _price_line("premium_plus", "monthly", "5,99 €")
+
+        color = 0xf39c12 if promo else 0xa855f7
+
         embed = discord.Embed(
             title="✨ Miaouscle Premium — Maintenant disponible !",
             description=(
@@ -650,9 +665,25 @@ class General(commands.Cog):
                 "Premium et Premium+ est le **nombre de serveurs couverts** par "
                 "votre abonnement."
             ),
-            color=0xa855f7,
+            color=color,
             timestamp=datetime.now(timezone.utc),
         )
+
+        # Bannière promo avec compte à rebours
+        if promo:
+            end_ts = None
+            if promo.get("end_time"):
+                try:
+                    from datetime import datetime as _dt
+                    end_ts = int(_dt.fromisoformat(promo["end_time"]).timestamp())
+                except (ValueError, TypeError):
+                    pass
+            countdown = f"\n⏰ Se termine <t:{end_ts}:R> !" if end_ts else ""
+            embed.add_field(
+                name=f"🏷️ {promo.get('label', 'Promotion en cours')}",
+                value=f"Prix réduits pour une durée limitée !{countdown}",
+                inline=False,
+            )
 
         embed.add_field(
             name="Gratuit",
@@ -671,7 +702,7 @@ class General(commands.Cog):
         embed.add_field(
             name="💎 Premium",
             value=(
-                "**2,99 €** / mois\n"
+                f"{p_monthly}\n"
                 "*Pour une communauté active*\n"
                 "\u200b\n"
                 "**1 serveur** couvert\n"
@@ -687,7 +718,7 @@ class General(commands.Cog):
         embed.add_field(
             name="👑 Premium+",
             value=(
-                "**5,99 €** / mois\n"
+                f"{pp_monthly}\n"
                 "*Pour les multi-serveurs*\n"
                 "\u200b\n"
                 "**Jusqu'à 3 serveurs** couverts\n"
