@@ -638,9 +638,10 @@ class General(commands.Cog):
                     scheduled_lines.append(line)
 
         if scheduled_lines:
+            maint_api_url = "https://85d19d36-adf8-405a-ba34-b977941b5e44-00-b865udf963fa.riker.replit.dev/api/maintenance"
             embed.add_field(
                 name="📅 Maintenances programmées",
-                value="\n".join(scheduled_lines[:5]),
+                value="\n".join(scheduled_lines[:5]) + f"\n\n[🔗 Voir toutes les maintenances prévues]({maint_api_url})",
                 inline=False
             )
 
