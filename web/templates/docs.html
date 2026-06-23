@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation Complète - Miaouscle Bot</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico?v=1">
+    <link rel="shortcut icon" type="image/x-icon" href="/static/favicon.ico?v=1">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #0b0e14;
+            min-height: 100vh;
+            padding-top: 60px;
+            color: #e0e0e0;
+        }
+        
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #11141b;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a5b4fc 0%, #c4b5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        
+        .nav-links a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: #a5b4fc;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .hero {
+            background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+        
+        .hero p {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 1.5rem;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #a5b4fc;
+            border: 2px solid rgba(165,180,252,0.5);
+        }
+        
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .section-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .doc-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .doc-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+            border-color: rgba(255,255,255,0.2);
+        }
+        
+        .doc-card h2 {
+            font-size: 1.6rem;
+            color: #a5b4fc;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .doc-card h3 {
+            color: #fff;
+            margin-top: 1.5rem;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+        
+        .doc-card p {
+            color: rgba(255,255,255,0.7);
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+        
+        .command-box {
+            background: rgba(255,255,255,0.05);
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-weight: 500;
+            color: #e0e0e0;
+        }
+        
+        .command-box .cmd {
+            color: #667eea;
+            font-weight: 700;
+        }
+        
+        .command-box .desc {
+            color: #666;
+            margin-left: 1rem;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        
+        .feature-item {
+            background: rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .feature-item .icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature-item h4 {
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature-item p {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+        }
+        
+        ul, ol {
+            margin-left: 1.5rem;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        li {
+            margin-bottom: 0.8rem;
+            line-height: 1.6;
+        }
+        
+        code {
+            background: rgba(255,255,255,0.1);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #d63384;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 1rem;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255,255,255,0.02);
+        }
+        
+        table th {
+            background: rgba(255,255,255,0.05);
+            color: #fff;
+            font-weight: 600;
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        table td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.7);
+        }
+        
+        table tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin: 2rem 0;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 0.8rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: rgba(255,255,255,0.5);
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active {
+            color: #a5b4fc;
+            border-bottom-color: #a5b4fc;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .faq-item {
+            background: rgba(255,255,255,0.03);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .faq-item:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .faq-question {
+            color: #fff;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .faq-answer {
+            color: rgba(255,255,255,0.7);
+            margin-top: 1rem;
+            display: none;
+            line-height: 1.8;
+        }
+        
+        .faq-item.active .faq-answer {
+            display: block;
+        }
+        
+        .faq-toggle {
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+        }
+        
+        .faq-item.active .faq-toggle {
+            transform: rotate(180deg);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: white;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            color: #856404;
+        }
+        
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            color: #155724;
+        }
+        
+        .info-box {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            color: #0c5460;
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 1.8rem; }
+            .nav-links { display: none; }
+            .doc-card { padding: 1.5rem; }
+            .feature-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">📚 Miaouscle Bot</div>
+        <ul class="nav-links">
+            <li><a href="/home">🏠 Accueil</a></li>
+            <li><a href="#quick-start">Démarrage</a></li>
+            <li><a href="#config">Configuration</a></li>
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="#xp">XP</a></li>
+            <li><a href="#automod">Sécurité</a></li>
+            <li><a href="#premium-features">💎 Premium</a></li>
+            <li><a href="#faq">FAQ</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="hero">
+            <h1>🚀 Bienvenue sur Miaouscle Bot</h1>
+            <p>Documentation complète pour gérer votre serveur Discord en toute simplicité</p>
+            <div class="hero-buttons">
+                <a href="https://discord.com/oauth2/authorize?client_id=1157699815833088001" target="_blank" class="btn btn-primary">➕ Ajouter le Bot</a>
+                <a href="/dashboard" class="btn btn-secondary">Accéder au Dashboard</a>
+            </div>
+            <p style="margin-top: 1.5rem; font-size: 0.9rem; color: #999;">
+                Version v13.0.1
+            </p>
+        </div>
+
+        <!-- Quick Start -->
+        <div class="section-grid">
+            <div class="doc-card" id="quick-start">
+                <h2>🚀 Démarrage Rapide</h2>
+                <p>Mettez votre bot en place en 3 étapes simples:</p>
+                
+                <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 8px; margin: 1rem 0; border: 1px solid rgba(255,255,255,0.1);">
+                    <h3 style="margin-top: 0; color: #fff;">Étape 1: Ajouter le Bot</h3>
+                    <p>Utilisez ce lien pour ajouter Miaouscle Bot à votre serveur Discord:</p>
+                    <div class="command-box">
+                        <a href="https://discord.com/oauth2/authorize?client_id=1157699815833088001" target="_blank" style="color: #667eea; text-decoration: none; font-weight: 600;">➕ Inviter Miaouscle Bot sur Discord</a>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 8px; margin: 1rem 0; border: 1px solid rgba(255,255,255,0.1);">
+                    <h3 style="margin-top: 0; color: #fff;">Étape 2: Configurer le Bot</h3>
+                    <p>La commande <code>/config</code> vous redirigera directement vers notre dashboard web ultra-rapide pour une synchronisation en temps réel.</p>
+                </div>
+                
+                <div style="background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 8px; margin: 1rem 0; border: 1px solid rgba(255,255,255,0.1);">
+                    <h3 style="margin-top: 0; color: #fff;">Étape 3: Tester le Bot</h3>
+                    <p>Utilisez la commande <code>/ping</code> pour vérifier que le bot répond</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration -->
+        <div class="section-grid" id="config">
+            <div class="doc-card">
+                <h2>⚙️ Configuration Complète</h2>
+                <p>Le Dashboard vous permet de configurer tous les aspects du bot. Voici ce que vous pouvez faire:</p>
+                
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('tab1')">Général</button>
+                    <button class="tab-btn" onclick="switchTab('tab2')">Messages</button>
+                    <button class="tab-btn" onclick="switchTab('tab3')">Sécurité</button>
+                    <button class="tab-btn" onclick="switchTab('tab4')">Logs</button>
+                </div>
+                
+                <div class="tab-content active" id="tab1">
+                    <h3>🌍 Onglet Général</h3>
+                    <p>Configurez les paramètres généraux de votre serveur:</p>
+                    <ul>
+                        <li><strong>Langue:</strong> Choisissez entre Français, Anglais, Espagnol et Allemand</li>
+                        <li><strong>Rôle Booster XP:</strong> Rôle qui reçoit 2x l'XP (pour les boosters du serveur)</li>
+                        <li><strong>Canal XP:</strong> Canal où les montées de niveau sont annoncées</li>
+                        <li><strong>Réinitialiser:</strong> Réinitialise tous les paramètres aux valeurs par défaut</li>
+                    </ul>
+                    <p style="margin-top:1rem;background:linear-gradient(135deg,rgba(251,191,36,0.1),rgba(124,58,237,0.1));border:1px solid rgba(251,191,36,0.3);padding:0.75rem 1rem;border-radius:10px;font-size:0.9rem;">
+                        💡 En haut de la page, un badge indique le tier du serveur (🆓 Free / 💎 Premium / 👑 Premium+). Le Premium s'achète et s'active <strong>par serveur</strong> — il bénéficie alors à tous les membres et tous les admins de ce serveur.
+                    </p>
+                </div>
+                
+                <div class="tab-content" id="tab2">
+                    <h3>💬 Onglet Messages</h3>
+                    <p>Personnalisez les messages du bot:</p>
+                    <ul>
+                        <li><strong>Canal Bienvenue:</strong> Où envoyer les messages de bienvenue</li>
+                        <li><strong>Message Bienvenue:</strong> Message personnalisé pour les nouveaux membres</li>
+                        <li><strong>Canal/Message Au Revoir:</strong> Annonce quand un membre quitte</li>
+                        <li><strong>Demande Pseudo:</strong> Canal pour les demandes de pseudo</li>
+                    </ul>
+                    <p style="margin-top:1rem;background:linear-gradient(135deg,rgba(251,191,36,0.1),rgba(124,58,237,0.1));border:1px solid rgba(251,191,36,0.3);padding:0.75rem 1rem;border-radius:10px;font-size:0.9rem;">
+                        💎 <strong>Premium</strong> débloque la personnalisation embed (titre, couleur, image/GIF, footer, ping du membre) pour la bienvenue ET le départ.<br>
+                        👑 <strong>Premium+</strong> débloque en plus le <strong>MP de bienvenue</strong> automatique avec message personnalisé.
+                    </p>
+                </div>
+                
+                <div class="tab-content" id="tab3">
+                    <h3>🛡️ Onglet Sécurité</h3>
+                    <p>Modération automatique et protection contre les raids:</p>
+                    <ul>
+                        <li><strong>AutoMod:</strong> Activer/désactiver, action (warn/mute/kick/ban), durée du mute (gratuit)</li>
+                        <li><strong>Détection AutoMod:</strong> Spam, majuscules excessives, invitations (gratuit)</li>
+                        <li>💎 <strong>Anti-Raid:</strong> Détecte les arrivées massives de comptes suspects <em>(Premium)</em></li>
+                        <li>💎 <strong>Anti-Raid - Seuil & Fenêtre:</strong> X arrivées en Y secondes déclenchent l'alerte</li>
+                        <li>💎 <strong>Anti-Raid - Âge minimum:</strong> Comptes plus jeunes que ce nombre de jours sont considérés comme suspects</li>
+                        <li>💎 <strong>Anti-Raid - Action:</strong> Lockdown du serveur, Kick ou Ban des suspects</li>
+                        <li>💎 <strong>Anti-Raid - Canal d'alerte:</strong> Canal où les alertes sont envoyées</li>
+                    </ul>
+                    <p style="margin-top:1rem;background:linear-gradient(135deg,rgba(251,191,36,0.1),rgba(124,58,237,0.1));border:1px solid rgba(251,191,36,0.3);padding:0.75rem 1rem;border-radius:10px;font-size:0.9rem;">
+                        💎 L'<strong>Anti-Raid</strong> est une fonctionnalité <strong>Premium</strong> : la card est verrouillée sur les serveurs Free et le bot ignore la config anti-raid au runtime sans Premium actif.
+                    </p>
+                </div>
+                
+                <div class="tab-content" id="tab4">
+                    <h3>📍 Onglet Logs</h3>
+                    <p>Enregistrement des événements modération:</p>
+                    <ul>
+                        <li><strong>Canal Logs:</strong> Où envoyer les logs</li>
+                        <li><strong>9 Types Configurables:</strong> Bannissements, Expulsions, Avertissements, etc.</li>
+                        <li><strong>Confirmation:</strong> Confirmez avant chaque action importante</li>
+                        <li><strong>Horodatage:</strong> Tous les logs incluent la date/heure</li>
+                    </ul>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- Dashboard Features -->
+        <div class="section-grid" id="dashboard">
+            <div class="doc-card">
+                <h2>🌐 Dashboard Web</h2>
+                <p>Le Dashboard est votre centre de contrôle pour gérer le bot facilement:</p>
+                
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="icon">🔐</div>
+                        <h4>OAuth2 Sécurisé</h4>
+                        <p>Connectez-vous avec votre compte Discord en toute sécurité</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="icon">⚡</div>
+                        <h4>Ultra Rapide</h4>
+                        <p>Interface performante avec mises à jour en temps réel</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="icon">📱</div>
+                        <h4>Responsive</h4>
+                        <p>Fonctionne parfaitement sur mobile et ordinateur</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="icon">🎨</div>
+                        <h4>Élégant</h4>
+                        <p>Design moderne avec gradient Discord</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="icon">🔧</div>
+                        <h4>Complet</h4>
+                        <p>Tous les paramètres du bot en un seul endroit</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="icon">📊</div>
+                        <h4>Statistiques</h4>
+                        <p>Consultez les statistiques de votre serveur</p>
+                    </div>
+                </div>
+                
+                <h3>✨ Fonctionnalités Principales</h3>
+                <ul>
+                    <li>✅ Configuration per-serveur isolée</li>
+                    <li>✅ Listes déroulantes dynamiques (serveurs, rôles, canaux)</li>
+                    <li>✅ Embeds identiques: Bot + Web</li>
+                    <li>✅ Synchronisation 100% avec les commandes Discord</li>
+                    <li>✅ Page statut en temps réel</li>
+                    <li>✅ Gestion des logs avancée</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- System Features -->
+        <div class="section-grid" id="xp">
+            <div class="doc-card">
+                <h2>🎯 Système de Niveaux (XP)</h2>
+                <p>Miaouscle Bot dispose d'un système de niveaux automatique et flexible:</p>
+                
+                <h3>Comment ça marche?</h3>
+                <ul>
+                    <li>Les membres gagnent de l'XP automatiquement en envoyant des messages</li>
+                    <li>1 message = 15 XP par défaut (configurable)</li>
+                    <li>Les niveaux montent selon la formule de Mee6 (exponentielle)</li>
+                    <li>Une carte de niveau personnalisée est générée à chaque montée</li>
+                    <li>Annonce dans le canal configuré</li>
+                </ul>
+                
+                <h3>Formule de Progression</h3>
+                <div class="command-box">
+                    XP nécessaire = 5 × (Niveau³ + 15 × Niveau² + 10 × Niveau)
+                </div>
+                
+                <h3>Exemple</h3>
+                <ul>
+                    <li>Niveau 1 → 2: ~100 XP</li>
+                    <li>Niveau 5 → 6: ~1,500 XP</li>
+                    <li>Niveau 10 → 11: ~8,500 XP</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Automod -->
+        <div class="section-grid" id="automod">
+            <div class="doc-card">
+                <h2>🛡️ Sécurité (AutoMod & Anti-Raid)</h2>
+                <p>Outils de modération automatique et de protection contre les raids pour maintenir votre serveur propre et sécurisé:</p>
+                
+                <h3>Ce que détecte l'AutoMod</h3>
+                <ul>
+                    <li>🔁 <strong>Spam:</strong> Messages répétés rapidement</li>
+                    <li>🔤 <strong>Majuscules excessives:</strong> Plus de 50% en majuscules</li>
+                    <li>🔗 <strong>Invitations:</strong> Liens d'invitations non autorisées</li>
+                    <li>📝 <strong>Messages trop longs:</strong> Flood de texte</li>
+                    <li>🚫 <strong>Mentions excessives:</strong> @everyone, @here</li>
+                </ul>
+                
+                <h3>Actions Possibles</h3>
+                <table>
+                    <tr>
+                        <th>Action</th>
+                        <th>Effet</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Supprimer</strong></td>
+                        <td>Message supprimé silencieusement</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Avertir</strong></td>
+                        <td>Message supprimé + notification</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mute</strong></td>
+                        <td>Message supprimé + Mute automatique</td>
+                    </tr>
+                </table>
+                
+                <div class="success-box">
+                    <strong>✅ Conseil:</strong> Vous pouvez créer des channels/rôles whitelist pour que l'automod ne les affecte pas.
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ -->
+        <!-- Premium & Premium+ -->
+        <div class="section-grid" id="premium-features">
+            <div class="doc-card" style="border:1px solid rgba(251,191,36,0.4);background:linear-gradient(180deg,rgba(251,191,36,0.05),rgba(124,58,237,0.04));">
+                <h2>💎 Premium & 👑 Premium+</h2>
+                <p>Miaouscle propose deux niveaux d'abonnement pour débloquer des fonctionnalités exclusives. Le Premium est lié à <strong>un serveur Discord</strong> — une fois activé, tous les membres et admins de ce serveur en profitent. Il faut un abonnement par serveur.</p>
+
+                <div class="feature-grid" style="margin-top:1.5rem;">
+                    <div style="background:linear-gradient(135deg,rgba(251,191,36,0.12),rgba(245,158,11,0.08));border:1px solid rgba(251,191,36,0.4);border-radius:14px;padding:1.5rem;">
+                        <h3 style="margin-top:0;color:#fbbf24;">💎 Premium</h3>
+                        <p style="color:#ddd;margin-bottom:1rem;">Personnalisation visuelle complète des messages de bienvenue et de départ.</p>
+                        <ul style="line-height:1.8;">
+                            <li>🎨 <strong>Titre d'embed</strong> personnalisé (Bienvenue & Départ)</li>
+                            <li>🎨 <strong>Couleur</strong> de l'embed (sélecteur de couleur)</li>
+                            <li>🖼️ <strong>Image / GIF</strong> de fond dans l'embed</li>
+                            <li>📝 <strong>Footer</strong> personnalisé</li>
+                            <li>🔔 <strong>Ping</strong> automatique du membre dans le message</li>
+                            <li>✅ Tout cela aussi pour le <strong>message de départ</strong></li>
+                            <li>🛡️ <strong>Anti-Raid</strong> complet (seuil, fenêtre, âge minimum, action lockdown/kick/ban, canal d'alerte)</li>
+                        </ul>
+                    </div>
+                    <div style="background:linear-gradient(135deg,rgba(124,58,237,0.12),rgba(168,85,247,0.08));border:1px solid rgba(124,58,237,0.4);border-radius:14px;padding:1.5rem;">
+                        <h3 style="margin-top:0;color:#a78bfa;">👑 Premium+</h3>
+                        <p style="color:#ddd;margin-bottom:1rem;">Tout le Premium, plus des fonctionnalités d'engagement avancées.</p>
+                        <ul style="line-height:1.8;">
+                            <li>✅ <strong>Tout le Premium inclus</strong></li>
+                            <li>📨 <strong>MP de bienvenue automatique</strong> à chaque nouveau membre</li>
+                            <li>📝 <strong>Message MP personnalisé</strong> avec variables {user}, {username}, {guild}, {count}</li>
+                            <li>🎁 Activation/désactivation indépendante du MP</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 style="margin-top:2rem;">🔍 Comment savoir si un serveur est Premium ?</h3>
+                <ul>
+                    <li>Sur le <a href="/dashboard" style="color:#fbbf24;">Dashboard</a>, sélectionne un serveur : un badge en haut affiche le tier du serveur (🆓 Free / 💎 Premium / 👑 Premium+).</li>
+                    <li>Le Premium est lié au <strong>serveur</strong> (pas à un compte utilisateur). Une fois activé, tous les membres et admins du serveur en profitent.</li>
+                    <li>Les sections Premium sont toujours visibles sur le dashboard, mais grisées avec un encart d'invitation si le serveur n'a pas le tier requis.</li>
+                </ul>
+
+                <h3 style="margin-top:1.5rem;">🛡️ Sécurité du gating Premium</h3>
+                <p>Si tu modifies le HTML du dashboard pour forcer l'édition d'un champ Premium sans avoir le tier requis, le serveur API <strong>rejette silencieusement</strong> ces clés et n'enregistre rien. Le statut Premium est l'autorité côté serveur, pas le navigateur.</p>
+
+                <div style="text-align:center;margin-top:2rem;">
+                    <a href="/premium" class="btn btn-primary" style="background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0f111a;">💎 Découvrir les offres Premium</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-grid" id="faq">
+            <div class="doc-card">
+                <h2>❓ Questions Fréquemment Posées (FAQ)</h2>
+                
+                <div class="faq-item" onclick="toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>Comment ajouter le bot à mon serveur?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        Cliquez sur le lien d'invitation en haut du dashboard, sélectionnez votre serveur, puis autorisez les permissions. Le bot doit avoir les permissions administrateur pour fonctionner correctement.
+                    </div>
+                </div>
+                
+                <div class="faq-item" onclick="toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>Le bot ne répond pas, que faire?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        Vérifiez que: 1) Le bot est en ligne, 2) Le bot a les permissions nécessaires, 3) Testez avec /ping, 4) Vérifiez les logs du serveur. Si le problème persiste, utilisez /report pour signaler le bug.
+                    </div>
+                </div>
+                
+                <div class="faq-item" onclick="toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>Comment configurer les messages personnalisés?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        Allez sur le Dashboard, onglet "Messages", et remplissez les champs. Vous pouvez utiliser des variables comme {user}, {username}, {guild}, {count}. Les modifications s'appliquent immédiatement.
+                    </div>
+                </div>
+                
+                <div class="faq-item" onclick="toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>Puis-je réinitialiser la configuration?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        Oui! Allez sur l'onglet "Général", puis cliquez sur "Réinitialiser Configuration". Tous les paramètres reviennent aux valeurs par défaut. Cette action est irréversible.
+                    </div>
+                </div>
+                
+                <div class="faq-item" onclick="toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>Comment programmer une maintenance?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        Allez sur le Dashboard, onglet "Maintenance", sélectionnez l'heure et la durée, puis cliquez sur "Programmer". Le bot lancera automatiquement la maintenance à l'heure prévue et l'arrêtera après la durée configurée.
+                    </div>
+                </div>
+                
+                <div class="faq-item" onclick="toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>Le XP ne monte pas, pourquoi?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        Vérifiez que: 1) L'automod n'a pas muté l'utilisateur, 2) Le système XP est activé, 3) L'utilisateur écrit des vrais messages (pas de spam). Un message = 1 XP, les bots n'obtiennent pas d'XP.
+                    </div>
+                </div>
+                
+                <div class="faq-item" onclick="toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>Quels canaux ont besoin des permissions spéciales?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        Le canal de bienvenue, le canal de logs, et le canal XP doivent tous être accessibles au bot. Assurez-vous que le bot a les permissions "Voir le canal" et "Envoyer des messages" dans chaque canal.
+                    </div>
+                </div>
+                
+                <div class="faq-item" onclick="toggleFAQ(this)">
+                    <div class="faq-question">
+                        <span>Comment contacter le support?</span>
+                        <span class="faq-toggle">▼</span>
+                    </div>
+                    <div class="faq-answer">
+                        Utilisez la commande /support dans Discord ou visitez notre <a href="/support" style="color: #667eea;">page support</a>. Vous pouvez aussi signaler un bug avec /report ou proposer une suggestion avec /suggestion.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Support & Contact -->
+        <div class="section-grid">
+            <div class="doc-card">
+                <h2>🆘 Support & Contact</h2>
+                <p>Besoin d'aide? Voici comment nous contacter:</p>
+                
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="icon">🐛</div>
+                        <h4>Signaler un Bug</h4>
+                        <p>Utilisez <code>/report</code> dans Discord ou notre serveur support</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="icon">💡</div>
+                        <h4>Proposer une Idée</h4>
+                        <p>Utilisez <code>/suggestion</code> pour proposer une amélioration</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="icon">📞</div>
+                        <h4>Support Direct</h4>
+                        <p><a href="https://discord.com/channels/1188506879052238988/1188578727668486184" target="_blank" style="color: #667eea; text-decoration: none;">Rejoindre le serveur Discord</a></p>
+                    </div>
+                </div>
+                
+                <div class="success-box">
+                    <strong>✅ Réponse Rapide:</strong> Nous répondons généralement en moins d'une heure! <a href="https://discord.com/channels/1188506879052238988/1188578727668486184" target="_blank" style="color: white; text-decoration: underline;">Cliquez ici pour accéder au support</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Créé par <strong>matix</strong> © 2025</p>
+            <p style="margin-top: 0.5rem; font-size: 0.9rem;">📧 Contact: <a href="mailto:matix.off@hotmail.com" style="color: white; text-decoration: underline;">matix.off@hotmail.com</a></p>
+            <p style="margin-top: 1rem; font-size: 0.9rem; color: rgba(255,255,255,0.7);">Miaouscle Bot v12.0.1</p>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const btns = document.querySelectorAll('.tab-btn');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            btns.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        function toggleFAQ(element) {
+            element.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>

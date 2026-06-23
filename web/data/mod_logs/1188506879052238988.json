@@ -1,0 +1,84 @@
+{
+  "logs": [
+    {
+      "ts": "2026-06-06T19:15:01.987509+00:00",
+      "kind": "automod",
+      "action": "forbidden_words",
+      "user_id": 1241066735873036434,
+      "user_name": "zebrave_",
+      "channel_id": 1238582028509909044,
+      "channel_name": "🗯・chat-staff",
+      "reason": "Raison",
+      "content": "**** la jpp"
+    },
+    {
+      "ts": "2026-06-06T19:15:23.796301+00:00",
+      "kind": "mod",
+      "action": "unmute",
+      "user_id": 1241066735873036434,
+      "user_name": "zebrave_",
+      "moderator_id": 1140296215469240401,
+      "moderator_name": "nixo.yt",
+      "reason": "❌ Non configuré",
+      "duration": null,
+      "sanction_id": "UM-060626-Q50JY"
+    },
+    {
+      "ts": "2026-06-06T19:16:00.241312+00:00",
+      "kind": "automod",
+      "action": "forbidden_words",
+      "user_id": 1140296215469240401,
+      "user_name": "nixo.yt",
+      "channel_id": 1238582028509909044,
+      "channel_name": "🗯・chat-staff",
+      "reason": "Raison",
+      "content": "plus **** ?"
+    },
+    {
+      "ts": "2026-06-06T19:16:24.676810+00:00",
+      "kind": "automod",
+      "action": "forbidden_words",
+      "user_id": 1140296215469240401,
+      "user_name": "nixo.yt",
+      "channel_id": 1238582028509909044,
+      "channel_name": "🗯・chat-staff",
+      "reason": "Raison",
+      "content": "plus ****"
+    },
+    {
+      "ts": "2026-06-06T19:17:16.588217+00:00",
+      "kind": "automod",
+      "action": "forbidden_words",
+      "user_id": 1140296215469240401,
+      "user_name": "nixo.yt",
+      "channel_id": 1238582028509909044,
+      "channel_name": "🗯・chat-staff",
+      "reason": "Raison",
+      "content": "****"
+    },
+    {
+      "ts": "2026-06-13T16:14:21.530351+00:00",
+      "kind": "mod",
+      "action": "unban",
+      "user_id": null,
+      "user_name": "1512882241347387515",
+      "moderator_id": 1140296215469240401,
+      "moderator_name": "nixo.yt",
+      "reason": "test",
+      "duration": null,
+      "sanction_id": "UB-130626-JDM2U"
+    },
+    {
+      "ts": "2026-06-13T16:17:27.296317+00:00",
+      "kind": "mod",
+      "action": "unban",
+      "user_id": null,
+      "user_name": "1512884212947226756",
+      "moderator_id": 1140296215469240401,
+      "moderator_name": "nixo.yt",
+      "reason": "x",
+      "duration": null,
+      "sanction_id": "UB-130626-M7R68"
+    }
+  ]
+}

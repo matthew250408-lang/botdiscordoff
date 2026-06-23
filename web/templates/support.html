@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support - Miaouscle Bot</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: linear-gradient(135deg, #0f0c29 0%, #1a1a3e 50%, #24243e 100%); min-height: 100vh; color: #e0e0e0; }
+        
+        nav { background: rgba(20, 20, 40, 0.95); backdrop-filter: blur(10px); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 15px rgba(0,0,0,0.3); border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo { font-size: 1.3rem; font-weight: 700; color: #a5b4fc; }
+        .nav-right { display: flex; gap: 1rem; }
+        .nav-link { color: rgba(255,255,255,0.8); text-decoration: none; font-weight: 600; transition: color 0.3s; }
+        .nav-link:hover { color: #a5b4fc; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        
+        .hero { text-align: center; color: white; margin-bottom: 3rem; }
+        .hero h1 { font-size: 2.5rem; margin-bottom: 0.5rem; font-weight: 800; }
+        .hero p { font-size: 1.1rem; opacity: 0.9; }
+        
+        .sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        
+        .card { background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%); backdrop-filter: blur(10px); border-radius: 12px; padding: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); }
+        .card h2 { color: #a5b4fc; margin-bottom: 1rem; font-size: 1.5rem; }
+        
+        .discord-section { background: linear-gradient(145deg, rgba(88,101,242,0.3) 0%, rgba(88,101,242,0.15) 100%); border: 1px solid rgba(88,101,242,0.5); }
+        .discord-section h2 { color: white; }
+        .discord-section p { color: rgba(255,255,255,0.8); }
+        .discord-btn { display: inline-block; background: #5865F2; color: white; padding: 0.8rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 600; margin-top: 1rem; transition: all 0.3s; }
+        .discord-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(88,101,242,0.4); background: #4752c4; }
+        
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: #fff; }
+        input, textarea, select { width: 100%; padding: 0.7rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; font-family: inherit; font-size: 0.95rem; background: rgba(255,255,255,0.05); color: #fff; }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: #667eea; box-shadow: 0 0 5px rgba(102,126,234,0.3); }
+        input::placeholder, textarea::placeholder { color: rgba(255,255,255,0.4); }
+        textarea { min-height: 120px; resize: vertical; }
+        select option { background: #1a1a3e; color: #fff; }
+        
+        .btn { padding: 0.8rem 1.5rem; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5568d3; }
+        
+        .status { padding: 1rem; border-radius: 6px; margin-top: 1rem; display: none; }
+        .status.success { background: rgba(16,185,129,0.2); color: #34d399; display: block; border: 1px solid rgba(52,211,153,0.3); }
+        .status.error { background: rgba(239,68,68,0.2); color: #f87171; display: block; border: 1px solid rgba(248,113,113,0.3); }
+        
+        .faq { background: rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 8px; margin-top: 1rem; }
+        .faq-item { margin-bottom: 1rem; }
+        .faq-q { font-weight: 600; color: #a5b4fc; margin-bottom: 0.3rem; }
+        .faq-a { color: rgba(255,255,255,0.7); font-size: 0.95rem; }
+        
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 1.8rem; }
+            .sections { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">🐱 Miaouscle Bot</div>
+        <div class="nav-right">
+            <a href="/home" class="nav-link">🏠 Accueil</a>
+            <a href="/docs" class="nav-link">📚 Docs</a>
+            <a href="/status" class="nav-link">📊 Status</a>
+            <a href="/premium" class="nav-link">💎 Premium</a>
+            <a href="/dashboard" class="nav-link">🔐 Connexion</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h1>🆘 Support & Communauté</h1>
+            <p>Des questions? Un bug? Une idée? Contactez-nous!</p>
+        </div>
+
+        <div class="sections">
+            <div class="card discord-section">
+                <h2>💬 Rejoindre Discord</h2>
+                <p>Bienvenue sur notre serveur Discord! Posez vos questions, partagez vos idées et connectez-vous avec la communauté.</p>
+                <a href="https://discord.gg/52fXJ4fwz4" target="_blank" class="discord-btn">📩 Rejoindre le Serveur</a>
+            </div>
+
+            <div class="card">
+                <h2>📨 Signaler un Bug</h2>
+                <form id="reportForm">
+                    <div class="form-group">
+                        <label>Votre Discord</label>
+                        <input type="text" id="report-discord" placeholder="Votre pseudo#0000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description du Bug</label>
+                        <textarea id="report-desc" placeholder="Décrivez le problème en détail..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">🚨 Signaler</button>
+                    <div id="report-status" class="status"></div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>💡 Suggestion</h2>
+                <form id="suggestionForm">
+                    <div class="form-group">
+                        <label>Votre Discord (Pseudo)</label>
+                        <input type="text" id="sugg-discord" placeholder="Votre pseudo#0000" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Votre ID Discord</label>
+                        <input type="text" id="sugg-id" placeholder="1234567890" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Catégorie</label>
+                        <select id="sugg-category" required>
+                            <option value="">Choisir une catégorie...</option>
+                            <option value="Nouvelle Fonctionnalité">Nouvelle Fonctionnalité</option>
+                            <option value="Amélioration">Amélioration</option>
+                            <option value="Autre">Autre</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Votre Suggestion</label>
+                        <textarea id="sugg-desc" placeholder="Qu'est-ce que vous aimeriez voir?" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">💡 Envoyer</button>
+                    <div id="sugg-status" class="status"></div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>❓ FAQ</h2>
+                <div class="faq">
+                    <div class="faq-item">
+                        <div class="faq-q">Comment configurer le bot?</div>
+                        <div class="faq-a">Utilisez `/config` sur votre serveur ou accédez au Dashboard pour configurer tous les paramètres.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-q">Comment activer les niveaux?</div>
+                        <div class="faq-a">Les niveaux sont activés par défaut! Les membres gagnent de l'XP en écrivant des messages.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-q">Où signaler un bug?</div>
+                        <div class="faq-a">Utilisez le formulaire "Signaler un Bug" sur cette page ou rejoignez notre Discord.</div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-q">Comment suggérer une feature?</div>
+                        <div class="faq-a">Remplissez le formulaire "Suggestion" et nous l'examinerons!</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('reportForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                discord: document.getElementById('report-discord').value,
+                description: document.getElementById('report-desc').value,
+                type: 'report'
+            };
+            
+            try {
+                const res = await fetch('/api/submit-feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const status = document.getElementById('report-status');
+                if (res.ok) {
+                    status.className = 'status success';
+                    status.textContent = '✅ Merci! Votre signalement a été envoyé sur Discord.';
+                    document.getElementById('reportForm').reset();
+                } else {
+                    status.className = 'status error';
+                    status.textContent = '❌ Erreur lors de l\'envoi. Rejoignez notre Discord!';
+                }
+            } catch (err) {
+                document.getElementById('report-status').className = 'status error';
+                document.getElementById('report-status').textContent = '❌ Erreur: ' + err.message;
+            }
+        });
+
+        document.getElementById('suggestionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                discord: document.getElementById('sugg-discord').value,
+                user_id: document.getElementById('sugg-id').value,
+                category: document.getElementById('sugg-category').value,
+                description: document.getElementById('sugg-desc').value,
+                type: 'suggestion'
+            };
+            
+            try {
+                const res = await fetch('/api/submit-feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const status = document.getElementById('sugg-status');
+                if (res.ok) {
+                    status.className = 'status success';
+                    status.textContent = '✅ Merci! Votre suggestion a été envoyée sur Discord.';
+                    document.getElementById('suggestionForm').reset();
+                } else {
+                    status.className = 'status error';
+                    status.textContent = '❌ Erreur lors de l\'envoi. Rejoignez notre Discord!';
+                }
+            } catch (err) {
+                document.getElementById('sugg-status').className = 'status error';
+                document.getElementById('sugg-status').textContent = '❌ Erreur: ' + err.message;
+            }
+        });
+    </script>
+</body>
+</html>

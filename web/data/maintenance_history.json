@@ -1,0 +1,171 @@
+[
+  {
+    "type": "active",
+    "message": "test",
+    "scheduled_time": "2026-01-25T17:10:00.000Z",
+    "status": "completed",
+    "start_time": "2026-01-25T17:10:00.583185",
+    "end_time": "2026-01-25T17:15:00.583185",
+    "end_actual": "2026-02-12T06:04:12.128751"
+  },
+  {
+    "type": "active",
+    "message": "",
+    "start_time": "2026-01-25T17:08:44.603140",
+    "end_time": "2026-01-25T17:15:00.000Z",
+    "status": "completed",
+    "maint_type": "both",
+    "end_actual": "2026-01-25T17:15:00.736955"
+  },
+  {
+    "type": "active",
+    "message": "🔧 Le site est en maintenance. Nous revenons bientôt!",
+    "scheduled_time": "2026-01-25T17:15:00.000Z",
+    "status": "completed",
+    "start_time": "2026-01-25T17:15:00.736955",
+    "end_time": "2026-01-25T17:20:00.736955",
+    "end_actual": "2026-01-25T17:20:00.911850"
+  },
+  {
+    "type": "active",
+    "message": "maintenance test",
+    "scheduled_time": "2026-01-26T09:55:00.000Z",
+    "status": "completed",
+    "start_time": "2026-01-26T09:55:00.713624",
+    "end_time": "2026-01-26T10:00:00.713624",
+    "end_actual": "2026-01-26T10:00:00.828613"
+  },
+  {
+    "type": "active",
+    "message": "🔧 Le site est en maintenance. Nous revenons bientôt!",
+    "scheduled_time": "2026-02-11T16:55:00.000Z",
+    "status": "completed",
+    "start_time": "2026-02-11T16:55:00.792369",
+    "end_time": "2026-02-11T17:00:00.792369",
+    "end_actual": "2026-02-11T17:00:00.941864"
+  },
+  {
+    "type": "active",
+    "message": "🔧 Le site est en maintenance. Nous revenons bientôt!",
+    "scheduled_time": "2026-02-12T06:00:00.000Z",
+    "status": "completed",
+    "start_time": "2026-02-12T06:00:02.168280",
+    "end_time": "2026-02-12T06:05:02.168280",
+    "end_actual": "2026-02-12T06:05:03.132466"
+  },
+  {
+    "type": "active",
+    "message": "🔧 Le site est en maintenance. Nous revenons bientôt!",
+    "scheduled_time": "2026-02-12T06:10:00.000Z",
+    "status": "completed",
+    "start_time": "2026-02-12T06:10:00.253036",
+    "end_time": "2026-02-12T06:15:00.253036",
+    "end_actual": "2026-02-12T06:15:00.400434"
+  },
+  {
+    "type": "active",
+    "message": "🔧 Le site est en maintenance. Nous revenons bientôt !",
+    "scheduled_time": "2026-04-18T12:45:00.000Z",
+    "status": "completed",
+    "start_time": "2026-04-18T12:45:00.274479",
+    "end_time": "2026-04-18T12:50:00.274479",
+    "end_actual": "2026-04-18T12:50:00.435982"
+  },
+  {
+    "type": "active",
+    "message": "🔧 Le site est en maintenance. Nous revenons bientôt!",
+    "scheduled_time": "2026-04-18T14:05:00.000Z",
+    "status": "completed",
+    "start_time": "2026-04-18T14:05:00.132543",
+    "end_time": "2026-04-18T14:10:00.132543",
+    "end_actual": "2026-04-18T14:10:00.238980"
+  },
+  {
+    "type": "active",
+    "message": "🔧 Le site est en maintenance. Nous revenons bientôt !",
+    "scheduled_time": "2026-04-18T15:05:00.000Z",
+    "status": "completed",
+    "start_time": "2026-04-18T15:05:00.720498",
+    "end_time": "2026-04-18T15:10:00.720498",
+    "end_actual": "2026-04-18T15:10:01.138897"
+  },
+  {
+    "type": "active",
+    "message": "🔧 Maintenance test ! ",
+    "scheduled_time": "2026-04-19T11:45:00.000Z",
+    "end_time": "2026-04-19T11:55:00.000Z",
+    "status": "completed",
+    "start_time": "2026-04-19T11:45:00.957200Z",
+    "end_actual": "2026-04-19T11:55:00.269098Z"
+  },
+  {
+    "type": "active",
+    "message": "test",
+    "scheduled_time": "2026-04-19T19:20:00.000Z",
+    "end_time": "2026-04-19T19:25:00.000Z",
+    "status": "completed",
+    "start_time": "2026-04-19T19:20:00.431162Z",
+    "end_actual": "2026-04-19T19:25:00.577873Z"
+  },
+  {
+    "type": "active",
+    "message": "🔧 Le site est en maintenance. Nous revenons bientôt!",
+    "scheduled_time": "2026-04-25T21:05:00.000Z",
+    "end_time": "2026-04-25T21:55:00.000Z",
+    "status": "completed",
+    "start_time": "2026-04-25T21:05:00.541529Z",
+    "end_actual": "2026-04-25T21:55:00.788074Z"
+  },
+  {
+    "type": "active",
+    "message": "🔧 Le site est en maintenance. Nous revenons bientôt!",
+    "start_time": "2026-04-25T21:03:10.366302Z",
+    "end_time": "2026-04-25T21:55:00.000Z",
+    "status": "completed",
+    "maint_type": "both",
+    "end_actual": "2026-04-25T21:55:00.788074Z"
+  },
+  {
+    "type": "active",
+    "message": "🔧 Le site est en maintenance. Nous revenons bientôt!",
+    "scheduled_time": "2026-06-05T08:30:00.000Z",
+    "end_time": "2026-06-05T09:00:00.000Z",
+    "status": "completed",
+    "start_time": "2026-06-05T22:04:44.908549Z",
+    "end_actual": "2026-06-05T22:04:45.910654Z"
+  },
+  {
+    "type": "active",
+    "message": "🔧 Le site est en maintenance. Nous revenons bientôt!",
+    "scheduled_time": "2026-06-05T08:30:00.000Z",
+    "end_time": "2026-06-05T09:45:00.000Z",
+    "status": "completed",
+    "start_time": "2026-06-05T22:05:43.949393Z",
+    "end_actual": "2026-06-05T22:05:44.951515Z"
+  },
+  {
+    "type": "active",
+    "message": "🔧 Le site est en maintenance. Nous revenons bientôt!",
+    "scheduled_time": "2026-06-06T08:30:00.000Z",
+    "end_time": "2026-06-06T09:30:00.000Z",
+    "status": "completed",
+    "start_time": "2026-06-06T08:30:00.723747Z",
+    "end_actual": "2026-06-06T09:30:00.587461Z"
+  },
+  {
+    "type": "scheduled",
+    "message": "🔧 Le site est en maintenance. Nous revenons bientôt !\n\n\n:wrench: **Au programme :**\n\n* Amélioration du système **AutoMod** pour une modération plus efficace.\n* Refonte complète des **embeds de sanctions** pour un affichage plus clair et moderne.\n* Amélioration du système de **logs** afin d'obtenir un meilleur suivi des actions sur les serveurs.\n* Refonte de la commande **`/mode-emploi`** pour la rendre plus intuitive et complète.\n\n:gem: **Modifications du Premium :**\n\n* Mise en place d'une **baisse temporaire des prix** sur certaines offres Premium.\n* Révision et amélioration des **commandes administrateur Premium**.\n* Ajout et amélioration des **avantages Premium** sur le serveur Discord.\n\n:credit_card: **Paiements :**\n\n* Correction majeure de plusieurs bugs liés au système de paiement.\n* Amélioration de la stabilité et de la fiabilité des transactions.\n\n:warning: Durant cette maintenance, certaines fonctionnalités pourraient être temporairement indisponibles. Merci pour votre patience et votre soutien !\n\n— L'équipe de Miaoucle Bot :feet:",
+    "scheduled_time": "2026-06-27T16:15:00.000Z",
+    "end_time": "2026-06-27T19:30:00.000Z",
+    "status": "scheduled"
+  },
+  {
+    "type": "active",
+    "message": "🔧  https://85d19d36-adf8-405a-ba34-b977941b5e44-00-b865udf963fa.riker.replit.dev/api/maintenance",
+    "scheduled_time": "2026-06-21T17:45:00.000Z",
+    "end_time": "2026-06-21T17:50:00.000Z",
+    "status": "completed",
+    "start_time": "2026-06-21T17:45:00.936137Z",
+    "end_actual": "2026-06-21T17:50:00.185549Z"
+  }
+]
