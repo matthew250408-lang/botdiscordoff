@@ -1,0 +1,17 @@
+{
+  "active": true,
+  "label": "Promo test",
+  "end_time": "2026-06-23T15:00:00+00:00",
+  "items": [
+    {
+      "plan": "premium",
+      "billing": "monthly",
+      "promo_cents": 0
+    },
+    {
+      "plan": "premium_plus",
+      "billing": "monthly",
+      "promo_cents": 0
+    }
+  ]
+}
