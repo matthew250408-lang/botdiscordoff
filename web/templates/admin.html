@@ -7,6 +7,15 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0b0e14; min-height: 100vh; color: #e0e0e0; }
+        /* Custom confirm/alert modal */
+        #custom-modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+        #custom-modal-overlay.active { display:flex; }
+        #custom-modal-box { background:#1a1d27; border:1px solid rgba(255,255,255,0.15); border-radius:12px; padding:2rem; max-width:420px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.5); }
+        #custom-modal-msg { font-size:1rem; color:#e0e0e0; margin-bottom:1.5rem; line-height:1.5; }
+        #custom-modal-btns { display:flex; gap:0.75rem; justify-content:flex-end; }
+        #custom-modal-btns button { padding:0.55rem 1.2rem; border:none; border-radius:7px; cursor:pointer; font-weight:600; font-size:0.9rem; }
+        #custom-modal-ok { background:#5865f2; color:#fff; }
+        #custom-modal-cancel { background:rgba(255,255,255,0.1); color:#ccc; }
         nav { background: #11141b; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 15px rgba(0,0,0,0.3); border-bottom: 1px solid rgba(255,255,255,0.05); }
         .logo { font-size: 1.3rem; font-weight: 700; color: #f87171; }
         .logout-btn { background: #e74c3c; color: white; padding: 0.6rem 1.2rem; border: none; border-radius: 6px; cursor: pointer; text-decoration: none; font-weight: 600; }
@@ -554,7 +563,7 @@
             const newMessage = document.getElementById('edit-maint-message').value;
             
             if (!newDatetime) {
-                alert('❌ Veuillez entrer une date/heure');
+                await showAlert('❌ Veuillez entrer une date/heure');
                 return;
             }
 
@@ -574,10 +583,10 @@
                     closeEditModal();
                     loadTimeline();
                 } else {
-                    alert('❌ Erreur lors de la modification');
+                    await showAlert('❌ Erreur lors de la modification');
                 }
             } catch (e) {
-                alert('❌ Erreur: ' + e.message);
+                await showAlert('❌ Erreur: ' + e.message);
             }
         }
 
@@ -611,7 +620,7 @@
 
         async function markMaintenance(index, type) {
             const label = type === 'scheduled' ? 'lancer' : 'terminer';
-            if (!confirm(`Êtes-vous sûr de vouloir ${label} cette maintenance ?`)) return;
+            if (!await showConfirm(`Êtes-vous sûr de vouloir ${label} cette maintenance ?`)) return;
             try {
                 const res = await fetch(`/api/admin/maintenance/mark-complete`, {
                     method: 'POST',
@@ -622,15 +631,15 @@
                 if (res.ok) {
                     loadTimeline();
                 } else {
-                    alert('❌ Erreur: Impossible d\'effectuer cette action');
+                    await showAlert('❌ Erreur: Impossible d\'effectuer cette action');
                 }
             } catch (e) {
-                alert('❌ Erreur: ' + e.message);
+                await showAlert('❌ Erreur: ' + e.message);
             }
         }
 
         async function deleteMaintenance(index, type, btn) {
-            if (!confirm('Supprimer cette maintenance ?')) return;
+            if (!await showConfirm('Supprimer cette maintenance ?')) return;
             
             const parent = btn ? btn.closest('div[style]') : null;
             if (parent) {
@@ -652,14 +661,14 @@
                         parent.style.opacity = '1';
                         parent.style.pointerEvents = 'auto';
                     }
-                    alert('❌ Erreur: Impossible de supprimer');
+                    await showAlert('❌ Erreur: Impossible de supprimer');
                 }
             } catch (e) {
                 if (parent) {
                     parent.style.opacity = '1';
                     parent.style.pointerEvents = 'auto';
                 }
-                alert('❌ Erreur: ' + e.message);
+                await showAlert('❌ Erreur: ' + e.message);
             }
         }
 
@@ -682,11 +691,11 @@
                 const endTime = new Date(today.getFullYear(), today.getMonth(), today.getDate(), parseInt(endHour), parseInt(endMin), 0);
                 
                 if (endTime <= today) {
-                    alert('❌ L\'heure de fin doit être APRÈS maintenant!');
+                    await showAlert('❌ L\'heure de fin doit être APRÈS maintenant!');
                     return;
                 }
                 
-                if (!confirm('⚠️ ATTENTION! Vous allez BLOQUER le site pour TOUS les utilisateurs jusqu\'à ' + endTime.toLocaleString('fr-FR') + '!')) return;
+                if (!await showConfirm('⚠️ ATTENTION! Vous allez BLOQUER le site pour TOUS les utilisateurs jusqu\'à ' + endTime.toLocaleString('fr-FR') + '!')) return;
                 try {
                     const res = await fetch('/api/admin/maintenance', {
                         method: 'POST',
@@ -699,14 +708,14 @@
                         })
                     });
                     if (res.ok) {
-                        alert('🔴 LE SITE EST MAINTENANT EN MAINTENANCE!');
+                        await showAlert('🔴 LE SITE EST MAINTENANT EN MAINTENANCE!');
                         location.reload();
                     } else {
                         const responseData = await res.json();
-                        alert('❌ Erreur: ' + (responseData.error || 'Unknown error'));
+                        await showAlert('❌ Erreur: ' + (responseData.error || 'Unknown error'));
                     }
                 } catch (e) {
-                    alert('❌ Erreur: ' + e.message);
+                    await showAlert('❌ Erreur: ' + e.message);
                 }
             } else if (type === 'scheduled') {
                 const startDate = document.getElementById('maint-start-date').value;
@@ -716,7 +725,7 @@
                 const endMin = document.getElementById('maint-end-min').value;
                 
                 if (!startDate || !startHour || !startMin) {
-                    alert('❌ Veuillez sélectionner la date et heure de DÉBUT');
+                    await showAlert('❌ Veuillez sélectionner la date et heure de DÉBUT');
                     return;
                 }
                 
@@ -724,7 +733,7 @@
                 const startTime = new Date(year, month - 1, day, startHour, startMin, 0);
 
                 if (startTime <= new Date()) {
-                    alert('❌ L\'heure de début doit être dans le FUTUR!\n\nVérifie la date et l\'heure sélectionnées.');
+                    await showAlert('❌ L\'heure de début doit être dans le FUTUR!\n\nVérifie la date et l\'heure sélectionnées.');
                     return;
                 }
                 
@@ -732,7 +741,7 @@
                 if (endHour && endMin) {
                     endTime = new Date(year, month - 1, day, endHour, endMin, 0);
                     if (endTime <= startTime) {
-                        alert('❌ L\'heure de fin doit être APRÈS l\'heure de début!');
+                        await showAlert('❌ L\'heure de fin doit être APRÈS l\'heure de début!');
                         return;
                     }
                 }
@@ -750,21 +759,21 @@
                         })
                     });
                     if (res.ok) {
-                        alert('📅 Maintenance programmée avec succès!\n✅ Elle se lancera automatiquement à l\'heure prévue');
+                        await showAlert('📅 Maintenance programmée avec succès!\n✅ Elle se lancera automatiquement à l\'heure prévue');
                         loadTimeline();
                         document.getElementById('maint-message').value = '';
                     } else {
                         const responseData = await res.json();
-                        alert('❌ Erreur: ' + (responseData.error || 'Unknown error'));
+                        await showAlert('❌ Erreur: ' + (responseData.error || 'Unknown error'));
                     }
                 } catch (e) {
-                    alert('❌ Erreur: ' + e.message);
+                    await showAlert('❌ Erreur: ' + e.message);
                 }
             }
         }
         
         async function deactivateMaintenance() {
-            if (!confirm('✅ Remettre le site en ligne?')) return;
+            if (!await showConfirm('✅ Remettre le site en ligne?')) return;
             try {
                 const res = await fetch('/api/admin/maintenance', {
                     method: 'POST',
@@ -776,11 +785,11 @@
                     })
                 });
                 if (res.ok) {
-                    alert('🟢 Le site est de nouveau DISPONIBLE!');
+                    await showAlert('🟢 Le site est de nouveau DISPONIBLE!');
                     location.reload();
                 }
             } catch (e) {
-                alert('❌ Erreur: ' + e.message);
+                await showAlert('❌ Erreur: ' + e.message);
             }
         }
 
@@ -788,7 +797,7 @@
             const title = document.getElementById('bc-title').value;
             const msg = document.getElementById('bc-message').value;
             if (!title || !msg) { 
-                alert('❌ Veuillez remplir le titre ET le message'); 
+                await showAlert('❌ Veuillez remplir le titre ET le message'); 
                 return; 
             }
             try {
@@ -799,31 +808,31 @@
                     body: JSON.stringify({ title, message: msg })
                 });
                 if (res.ok) {
-                    alert('✅ Broadcast envoyé à tous les serveurs!');
+                    await showAlert('✅ Broadcast envoyé à tous les serveurs!');
                     document.getElementById('bc-title').value = '';
                     document.getElementById('bc-message').value = '';
                 } else {
-                    alert('❌ Erreur lors de l\'envoi du broadcast');
+                    await showAlert('❌ Erreur lors de l\'envoi du broadcast');
                 }
             } catch (e) {
                 console.error('Erreur:', e);
-                alert('❌ Erreur de connexion');
+                await showAlert('❌ Erreur de connexion');
             }
         }
 
         async function leaveServer(id) {
-            if (!confirm('⚠️ Êtes-vous sûr? Le bot va quitter ce serveur!')) return;
+            if (!await showConfirm('⚠️ Êtes-vous sûr? Le bot va quitter ce serveur!')) return;
             try {
                 const res = await fetch(`/api/admin/leave-server/${id}`, { method: 'POST', credentials: 'include' });
                 if (res.ok) {
-                    alert('✅ Le bot a quitté le serveur!');
+                    await showAlert('✅ Le bot a quitté le serveur!');
                     closeServerModal();
                     loadServers();
                 } else {
-                    alert('❌ Erreur lors du départ');
+                    await showAlert('❌ Erreur lors du départ');
                 }
             } catch (e) {
-                alert('❌ Erreur: ' + e.message);
+                await showAlert('❌ Erreur: ' + e.message);
             }
         }
 
@@ -843,10 +852,10 @@
                 if (data.session_id) {
                     loadTempSessions();
                 } else {
-                    alert('❌ Erreur création session');
+                    await showAlert('❌ Erreur création session');
                 }
             } catch (e) {
-                alert('❌ Erreur: ' + e.message);
+                await showAlert('❌ Erreur: ' + e.message);
             }
         }
 
@@ -934,7 +943,7 @@
                 const res = await fetch('/api/admin/temp-session/' + sessionId, { method: 'DELETE', credentials: 'include' });
                 if (res.ok) loadTempSessions();
             } catch (e) {
-                alert('❌ Erreur: ' + e.message);
+                await showAlert('❌ Erreur: ' + e.message);
             }
         }
 
@@ -1066,5 +1075,39 @@
         
         initAdmin();
     </script>
+
+<!-- Custom confirm/alert modal -->
+<div id="custom-modal-overlay">
+  <div id="custom-modal-box">
+    <div id="custom-modal-msg"></div>
+    <div id="custom-modal-btns">
+      <button id="custom-modal-cancel" onclick="_modalResolve(false)" style="display:none">Annuler</button>
+      <button id="custom-modal-ok" onclick="_modalResolve(true)">OK</button>
+    </div>
+  </div>
+</div>
+<script>
+let _modalResolve = null;
+function showConfirm(msg) {
+    return new Promise(resolve => {
+        _modalResolve = (v) => { document.getElementById('custom-modal-overlay').classList.remove('active'); resolve(v); };
+        document.getElementById('custom-modal-msg').textContent = msg;
+        document.getElementById('custom-modal-cancel').style.display = 'inline-block';
+        document.getElementById('custom-modal-ok').textContent = 'Confirmer';
+        document.getElementById('custom-modal-ok').style.background = '#e74c3c';
+        document.getElementById('custom-modal-overlay').classList.add('active');
+    });
+}
+function showAlert(msg) {
+    return new Promise(resolve => {
+        _modalResolve = () => { document.getElementById('custom-modal-overlay').classList.remove('active'); resolve(); };
+        document.getElementById('custom-modal-msg').textContent = msg;
+        document.getElementById('custom-modal-cancel').style.display = 'none';
+        document.getElementById('custom-modal-ok').textContent = 'OK';
+        document.getElementById('custom-modal-ok').style.background = '#5865f2';
+        document.getElementById('custom-modal-overlay').classList.add('active');
+    });
+}
+</script>
 </body>
 </html>

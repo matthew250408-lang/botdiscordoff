@@ -153,13 +153,6 @@
     "end_actual": "2026-06-06T09:30:00.587461Z"
   },
   {
-    "type": "scheduled",
-    "message": "🔧 Le site est en maintenance. Nous revenons bientôt !\n\n\n:wrench: **Au programme :**\n\n* Amélioration du système **AutoMod** pour une modération plus efficace.\n* Refonte complète des **embeds de sanctions** pour un affichage plus clair et moderne.\n* Amélioration du système de **logs** afin d'obtenir un meilleur suivi des actions sur les serveurs.\n* Refonte de la commande **`/mode-emploi`** pour la rendre plus intuitive et complète.\n\n:gem: **Modifications du Premium :**\n\n* Mise en place d'une **baisse temporaire des prix** sur certaines offres Premium.\n* Révision et amélioration des **commandes administrateur Premium**.\n* Ajout et amélioration des **avantages Premium** sur le serveur Discord.\n\n:credit_card: **Paiements :**\n\n* Correction majeure de plusieurs bugs liés au système de paiement.\n* Amélioration de la stabilité et de la fiabilité des transactions.\n\n:warning: Durant cette maintenance, certaines fonctionnalités pourraient être temporairement indisponibles. Merci pour votre patience et votre soutien !\n\n— L'équipe de Miaoucle Bot :feet:",
-    "scheduled_time": "2026-06-27T16:15:00.000Z",
-    "end_time": "2026-06-27T19:30:00.000Z",
-    "status": "scheduled"
-  },
-  {
     "type": "active",
     "message": "🔧  https://85d19d36-adf8-405a-ba34-b977941b5e44-00-b865udf963fa.riker.replit.dev/api/maintenance",
     "scheduled_time": "2026-06-21T17:45:00.000Z",
@@ -167,5 +160,12 @@
     "status": "completed",
     "start_time": "2026-06-21T17:45:00.936137Z",
     "end_actual": "2026-06-21T17:50:00.185549Z"
+  },
+  {
+    "type": "scheduled",
+    "message": "🔧 Le site est en maintenance. \nPlus d'info via ce lien  : https://85d19d36-adf8-405a-ba34-b977941b5e44-00-b865udf963fa.riker.replit.dev/api/maintenance",
+    "scheduled_time": "2026-06-23T13:00:00.000Z",
+    "end_time": "2026-06-23T14:00:00.000Z",
+    "status": "scheduled"
   }
 ]
