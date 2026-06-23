@@ -2238,6 +2238,38 @@ def api_premium_launch():
         return jsonify(default_cfg)
 
 
+@app.route('/api/promo')
+def api_promo():
+    """Retourne la promotion tarifaire active (ou inactive) — endpoint public."""
+    promo_path = os.path.join(os.path.dirname(__file__), 'data', 'promo.json')
+    try:
+        if not os.path.exists(promo_path):
+            return jsonify({"active": False})
+        with open(promo_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        if not data.get('active'):
+            return jsonify({"active": False})
+        # Auto-expire côté serveur
+        end_time = data.get('end_time')
+        if end_time:
+            from datetime import datetime, timezone
+            try:
+                end_dt = datetime.fromisoformat(end_time)
+                if end_dt.tzinfo is None:
+                    end_dt = end_dt.replace(tzinfo=timezone.utc)
+                if datetime.now(timezone.utc) > end_dt:
+                    data['active'] = False
+                    with open(promo_path, 'w', encoding='utf-8') as f:
+                        json.dump(data, f, ensure_ascii=False, indent=2)
+                    return jsonify({"active": False})
+            except (ValueError, TypeError):
+                pass
+        return jsonify(data)
+    except Exception as e:
+        print(f"[api/promo] error: {e}")
+        return jsonify({"active": False})
+
+
 def _is_before_launch():
     """Retourne True si la date d'ouverture Premium n'est pas encore atteinte."""
     try:

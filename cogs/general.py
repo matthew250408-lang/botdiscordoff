@@ -629,12 +629,9 @@ class General(commands.Cog):
                             continue
                     except Exception:
                         pass
-                    msg = item.get('message', '').split('\n')[0][:60]
                     line = f"• <t:{sched_ts}:F>"
                     if end_ts:
                         line += f" → <t:{end_ts}:t>"
-                    if msg:
-                        line += f"\n  _{msg}_"
                     scheduled_lines.append(line)
 
         if scheduled_lines:

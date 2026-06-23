@@ -186,8 +186,8 @@
                 <div class="plan-icon">💎</div>
                 <div class="plan-name">Premium</div>
                 <div class="plan-tagline">Pour les serveurs qui veulent se démarquer avec des features avancées.</div>
-                <div class="plan-price">2,99<span class="currency">€</span><span class="period">/mois</span></div>
-                <div class="plan-price-yearly">ou <strong>29,99€/an</strong> (2 mois offerts)</div>
+                <div class="plan-price" id="price-premium-monthly">2,99<span class="currency">€</span><span class="period">/mois</span></div>
+                <div class="plan-price-yearly" id="price-premium-yearly">ou <strong>29,99€/an</strong> (2 mois offerts)</div>
                 <ul class="plan-features">
                     <li><span class="check">✓</span> Avantages du forfait Gratuit inclus</li>
                     <li><span class="check">✓</span> 🖥️ <strong>1 serveur Discord</strong> couvert</li>
@@ -205,8 +205,8 @@
                 <div class="plan-icon">👑</div>
                 <div class="plan-name">Premium+</div>
                 <div class="plan-tagline">L'expérience ultime pour les grandes communautés et les multi-serveurs.</div>
-                <div class="plan-price">5,99<span class="currency">€</span><span class="period">/mois</span></div>
-                <div class="plan-price-yearly">ou <strong>59,99€/an</strong> (2 mois offerts)</div>
+                <div class="plan-price" id="price-pp-monthly">5,99<span class="currency">€</span><span class="period">/mois</span></div>
+                <div class="plan-price-yearly" id="price-pp-yearly">ou <strong>59,99€/an</strong> (2 mois offerts)</div>
                 <ul class="plan-features">
                     <li><span class="check">✓</span> Avantages du forfait Premium inclus</li>
                     <li><span class="check">✓</span> 🖥️ <strong>Jusqu'à 3 serveurs Discord</strong> couverts par un seul abonnement</li>
@@ -343,6 +343,8 @@
             'premium':      { monthly: 2.99, yearly: 29.99 },
             'premium_plus': { monthly: 5.99, yearly: 59.99 },
         };
+        // Sera surchargé si promo active
+        const PROMO_PRICES = { premium: {}, premium_plus: {} };
 
         let state = {
             plan: null,
@@ -352,6 +354,76 @@
             paymentStatus: null,
             currentGuildTier: 'free',
         };
+
+        // ----- Promo loader -----
+        async function loadPromo() {
+            try {
+                const r = await fetch('/api/promo');
+                const promo = await r.json();
+                if (!promo.active || !promo.items || promo.items.length === 0) return;
+
+                // Applique les prix promo sur les cartes
+                promo.items.forEach(item => {
+                    const euros = (item.promo_cents / 100).toFixed(2).replace('.', ',');
+                    if (item.plan === 'premium' && item.billing === 'monthly') {
+                        const el = document.getElementById('price-premium-monthly');
+                        if (el) el.innerHTML = `<del style="opacity:.5;font-size:1.4rem">2,99</del> <span style="color:#fbbf24">${euros}</span><span class="currency">€</span><span class="period">/mois</span>`;
+                        PROMO_PRICES.premium.monthly = item.promo_cents / 100;
+                        PRICES.premium.monthly = item.promo_cents / 100;
+                    }
+                    if (item.plan === 'premium' && item.billing === 'yearly') {
+                        const el = document.getElementById('price-premium-yearly');
+                        if (el) el.innerHTML = `ou <del style="opacity:.5">29,99€/an</del> → <strong style="color:#fbbf24">${euros}€/an</strong> 🏷️`;
+                        PROMO_PRICES.premium.yearly = item.promo_cents / 100;
+                        PRICES.premium.yearly = item.promo_cents / 100;
+                    }
+                    if (item.plan === 'premium_plus' && item.billing === 'monthly') {
+                        const el = document.getElementById('price-pp-monthly');
+                        if (el) el.innerHTML = `<del style="opacity:.5;font-size:1.4rem">5,99</del> <span style="color:#fbbf24">${euros}</span><span class="currency">€</span><span class="period">/mois</span>`;
+                        PROMO_PRICES.premium_plus.monthly = item.promo_cents / 100;
+                        PRICES.premium_plus.monthly = item.promo_cents / 100;
+                    }
+                    if (item.plan === 'premium_plus' && item.billing === 'yearly') {
+                        const el = document.getElementById('price-pp-yearly');
+                        if (el) el.innerHTML = `ou <del style="opacity:.5">59,99€/an</del> → <strong style="color:#fbbf24">${euros}€/an</strong> 🏷️`;
+                        PROMO_PRICES.premium_plus.yearly = item.promo_cents / 100;
+                        PRICES.premium_plus.yearly = item.promo_cents / 100;
+                    }
+                });
+
+                // Construit le texte du popup
+                const label = promo.label || '🏷️ Promotion en cours';
+                let endText = '';
+                if (promo.end_time) {
+                    const endDt = new Date(promo.end_time);
+                    if (!isNaN(endDt)) {
+                        const diff = endDt - Date.now();
+                        if (diff > 0) {
+                            const h = Math.floor(diff / 3600000);
+                            const m = Math.floor((diff % 3600000) / 60000);
+                            endText = h > 0 ? ` — se termine dans ${h}h${String(m).padStart(2,'0')}` : ` — se termine dans ${m} min`;
+                        }
+                    }
+                }
+                showPromoPopup(label + endText);
+            } catch (_) {}
+        }
+
+        function showPromoPopup(text) {
+            const popup = document.getElementById('promo-popup');
+            const bar   = document.getElementById('promo-popup-bar');
+            if (!popup || !bar) return;
+            popup.querySelector('#promo-popup-text').textContent = text;
+            popup.style.display = 'flex';
+            bar.style.transition = 'none';
+            bar.style.width = '100%';
+            // Force reflow then animate
+            bar.getBoundingClientRect();
+            bar.style.transition = 'width 5s linear';
+            bar.style.width = '0%';
+            setTimeout(() => { popup.style.opacity = '0'; popup.style.transition = 'opacity 0.4s'; }, 5000);
+            setTimeout(() => { popup.style.display = 'none'; popup.style.opacity = ''; popup.style.transition = ''; }, 5500);
+        }
 
         // ----- Toast -----
         function showToast(msg, type) {
@@ -632,6 +704,7 @@
         // ----- Init -----
         document.addEventListener('DOMContentLoaded', () => {
             handleReturnFlags();
+            loadPromo();
             // Lance les fetch en parallèle
             Promise.all([loadPaymentStatus(), loadServers()]).catch(() => {});
 
@@ -724,5 +797,16 @@
         } catch (_) { /* bannière cachée si erreur réseau */ }
     })();
     </script>
+<!-- Popup promo -->
+<div id="promo-popup" style="display:none;position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;max-width:340px;background:linear-gradient(135deg,#1a1d27,#23273a);border:1px solid rgba(251,191,36,0.5);border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,0.5);overflow:hidden;flex-direction:column;">
+  <div style="display:flex;align-items:center;gap:0.75rem;padding:1rem 1.1rem 0.75rem;">
+    <span style="font-size:1.6rem;flex-shrink:0;">🏷️</span>
+    <span id="promo-popup-text" style="font-size:0.92rem;color:#fff;font-weight:600;line-height:1.4;"></span>
+    <button onclick="this.closest('#promo-popup').style.display='none'" style="margin-left:auto;background:none;border:none;color:rgba(255,255,255,0.4);font-size:1.1rem;cursor:pointer;flex-shrink:0;padding:0;">✕</button>
+  </div>
+  <div style="height:3px;background:rgba(255,255,255,0.08);position:relative;">
+    <div id="promo-popup-bar" style="height:100%;background:linear-gradient(90deg,#fbbf24,#f59e0b);width:100%;"></div>
+  </div>
+</div>
 </body>
 </html>

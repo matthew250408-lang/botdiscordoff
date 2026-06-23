@@ -7,10 +7,10 @@
     "show_reason": true
   },
   "site": {
-    "active": false,
-    "message": "",
-    "start_time": null,
-    "end_time": null,
+    "active": true,
+    "message": "🔧 Le site est en maintenance. \nPlus d'info via ce lien  : https://85d19d36-adf8-405a-ba34-b977941b5e44-00-b865udf963fa.riker.replit.dev/api/maintenance",
+    "start_time": "2026-06-23T13:00:00.517469Z",
+    "end_time": "2026-06-23T14:00:00.000Z",
     "show_reason": true
   }
 }
