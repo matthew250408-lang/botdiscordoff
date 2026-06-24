@@ -2,15 +2,15 @@
   "bot": {
     "active": true,
     "message": "🔧 Maintenance en cours - Nous travaillons à l'amélioration du service",
-    "start_time": "2026-06-24T04:41:19.274089+00:00",
+    "start_time": "2026-06-24T07:20:45.550891+00:00",
     "end_time": null,
     "show_reason": true
   },
   "site": {
-    "active": true,
-    "message": "🔧 Le site est en maintenance. Nous revenons bientôt!",
-    "start_time": "2026-06-24T04:35:00.575341Z",
-    "end_time": "2026-06-24T05:00:00.000Z",
+    "active": false,
+    "message": "",
+    "start_time": null,
+    "end_time": null,
     "show_reason": true
   }
 }

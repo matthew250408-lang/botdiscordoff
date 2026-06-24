@@ -245,8 +245,9 @@ def require_login(f):
         if request.path.startswith('/admin-dashboard') or request.path.startswith('/admin') or request.path.startswith('/api/admin/'):
             user = session.get('user', {})
             user_id = str(user.get('id', ''))
-            # matix OWNER_ID: 1140296215469240401
-            is_owner = (user_id == '1140296215469240401')
+            # matix OWNER_ID: 1140296215469240401 OU session temp admin
+            is_temp_admin = bool(user.get('temp_session_id') and user.get('permission') == 'admin')
+            is_owner = (user_id == '1140296215469240401') or is_temp_admin
             
             # Mise à jour forcée de is_owner dans la session
             if user.get('is_owner') != is_owner:
@@ -439,6 +440,8 @@ def temp_login():
                 'temp_session_id': input_id,
                 'permission': perm
             }
+            if is_admin_session:
+                return redirect(url_for('admin_dashboard'))
             return redirect(url_for('dashboard'))
 
         elif any(s.get('session_id') == input_id and s.get('password') == input_pwd
@@ -604,8 +607,9 @@ def admin_dashboard():
     user_id = str(user.get('id', ''))
     is_authenticated = session.get('admin_authenticated', False)
     
-    # Doit être matix ET authentifié via ID/PWD
-    if user_id != '1140296215469240401' or not is_authenticated:
+    # Doit être matix authentifié OU une session temporaire admin
+    is_temp_admin = bool(user.get('temp_session_id') and user.get('permission') == 'admin')
+    if not is_temp_admin and (user_id != '1140296215469240401' or not is_authenticated):
         return redirect(url_for('admin_login'))
     
     # Afficher une alerte si maintenance programmée (mais on laisse accéder)
@@ -2403,6 +2407,68 @@ def api_premium_launch():
     except Exception as e:
         print(f"[premium-launch] config error: {e}")
         return jsonify(default_cfg)
+
+
+@app.route('/maintenance-annonce')
+def maintenance_announce():
+    """Page publique d'annonce de maintenance."""
+    ann_path = os.path.join(os.path.dirname(__file__), 'data', 'maintenance_announce.json')
+    try:
+        with open(ann_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except Exception:
+        data = {'active': False}
+    return render_template('maintenance_announce.html', data=data)
+
+
+@app.route('/api/admin/maintenance-announce', methods=['GET'])
+@require_login
+def api_admin_maintenance_announce_get():
+    """Retourne les données de l'annonce maintenance pour l'admin."""
+    if not session.get('user', {}).get('is_owner'):
+        return jsonify({'error': 'Forbidden'}), 403
+    ann_path = os.path.join(os.path.dirname(__file__), 'data', 'maintenance_announce.json')
+    try:
+        with open(ann_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        return jsonify(data)
+    except Exception:
+        return jsonify({
+            'active': False, 'title': '', 'intro': '',
+            'start_date': '', 'sections': [], 'warning': '', 'footer': ''
+        })
+
+
+@app.route('/api/admin/maintenance-announce', methods=['POST'])
+@require_login
+def api_admin_maintenance_announce_save():
+    """Sauvegarde les données de l'annonce maintenance."""
+    if not session.get('user', {}).get('is_owner'):
+        return jsonify({'error': 'Forbidden'}), 403
+    data = request.get_json(silent=True) or {}
+    ann_path = os.path.join(os.path.dirname(__file__), 'data', 'maintenance_announce.json')
+    try:
+        payload = {
+            'active':     bool(data.get('active', False)),
+            'title':      str(data.get('title', '')).strip(),
+            'intro':      str(data.get('intro', '')).strip(),
+            'start_date': str(data.get('start_date', '')).strip(),
+            'sections':   data.get('sections', []),
+            'warning':    str(data.get('warning', '')).strip(),
+            'footer':     str(data.get('footer', '')).strip(),
+        }
+        # Valider les sections
+        clean_sections = []
+        for s in payload['sections']:
+            if isinstance(s, dict) and s.get('title'):
+                items = [str(i).strip() for i in s.get('items', []) if str(i).strip()]
+                clean_sections.append({'title': str(s['title']).strip(), 'items': items})
+        payload['sections'] = clean_sections
+        with open(ann_path, 'w', encoding='utf-8') as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        return jsonify({'success': True})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 
 @app.route('/api/promo')

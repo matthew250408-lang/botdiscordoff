@@ -1,26 +1,11 @@
 {
-  "active": false,
+  "active": true,
   "label": "🏷️ Promotion",
-  "end_time": "2026-06-23T18:00:00+00:00",
+  "end_time": "2026-06-24T10:00:00+00:00",
   "items": [
     {
       "plan": "premium",
       "billing": "monthly",
-      "promo_cents": 100
-    },
-    {
-      "plan": "premium",
-      "billing": "yearly",
-      "promo_cents": 100
-    },
-    {
-      "plan": "premium_plus",
-      "billing": "monthly",
-      "promo_cents": 100
-    },
-    {
-      "plan": "premium_plus",
-      "billing": "yearly",
       "promo_cents": 100
     }
   ]

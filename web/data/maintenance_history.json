@@ -184,7 +184,8 @@
     "message": "🔧 Le site est en maintenance. Nous revenons bientôt!",
     "scheduled_time": "2026-06-24T04:35:00.000Z",
     "end_time": "2026-06-24T05:00:00.000Z",
-    "status": "active",
-    "start_time": "2026-06-24T04:35:00.575341Z"
+    "status": "completed",
+    "start_time": "2026-06-24T04:35:00.575341Z",
+    "end_actual": "2026-06-24T05:00:00.966484Z"
   }
 ]

@@ -1,0 +1,34 @@
+{
+  "active": true,
+  "title": "📢 Maintenance à venir – Miaoucle Bot",
+  "intro": "Une maintenance importante est prévue prochainement afin d'améliorer les performances et l'expérience utilisateur de Miaoucle Bot.",
+  "start_date": "",
+  "sections": [
+    {
+      "title": "🔧 Au programme",
+      "items": [
+        "Amélioration du système <strong>AutoMod</strong> pour une modération plus efficace.",
+        "Refonte complète des <strong>embeds de sanctions</strong> pour un affichage plus clair et moderne.",
+        "Amélioration du système de <strong>logs</strong> afin d'obtenir un meilleur suivi des actions sur les serveurs.",
+        "Refonte de la commande <code>/mode-emploi</code> pour la rendre plus intuitive et complète."
+      ]
+    },
+    {
+      "title": "💎 Modifications du Premium",
+      "items": [
+        "Mise en place d'une <strong>baisse temporaire des prix</strong> sur certaines offres Premium.",
+        "Révision et amélioration des <strong>commandes administrateur Premium</strong>.",
+        "Ajout et amélioration des <strong>avantages Premium</strong> sur le serveur Discord."
+      ]
+    },
+    {
+      "title": "💳 Paiements",
+      "items": [
+        "Correction majeure de plusieurs bugs liés au système de paiement.",
+        "Amélioration de la stabilité et de la fiabilité des transactions."
+      ]
+    }
+  ],
+  "warning": "⚠️ Durant cette maintenance, certaines fonctionnalités pourraient être temporairement indisponibles. Merci pour votre patience et votre soutien !",
+  "footer": "— L'équipe de Miaoucle Bot 🐾"
+}
