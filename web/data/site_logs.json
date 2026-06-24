@@ -452,5 +452,11 @@
     "details": "La configuration du serveur 1188506879052238988 a été modifiée via le Dashboard.",
     "log_type": "config",
     "timestamp": "2026-06-23T15:45:14.937417"
+  },
+  "1782275676096": {
+    "action": "Connexion Admin",
+    "details": "L'administrateur matix s'est connecté au panel de contrôle.",
+    "log_type": "security",
+    "timestamp": "2026-06-24T04:34:36.096052"
   }
 }

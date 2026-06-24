@@ -1592,14 +1592,25 @@ def api_admin_broadcast():
         if not isinstance(servers, list):
             return jsonify({'error': 'No servers'}), 400
         
-        count = 0
-        for server in servers:
-            server_id = server.get('id')
-            # Récupérer le canal général
-            # (Simplifié: on prend juste le premier canal text trouvé)
-            # En prod, utiliser l'API Discord ou avoir un canal prédéfini par serveur
-        
-        return jsonify({'success': True, 'servers_notified': count})
+        queue_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'data', 'broadcast_queue.json')
+        try:
+            with open(queue_path, 'r', encoding='utf-8') as f:
+                queue = json.load(f)
+        except Exception:
+            queue = []
+        if not isinstance(queue, list):
+            queue = []
+        nb_servers = len(servers) if isinstance(servers, list) else 0
+        queue.append({
+            'title': title or 'Broadcast',
+            'message': message,
+            'status': 'pending',
+            'created_at': datetime.now().isoformat()
+        })
+        os.makedirs(os.path.dirname(queue_path), exist_ok=True)
+        with open(queue_path, 'w', encoding='utf-8') as f:
+            json.dump(queue, f, ensure_ascii=False, indent=2)
+        return jsonify({'success': True, 'queued': True, 'servers_targeted': nb_servers})
     
     return jsonify({'broadcasts': []})
 
@@ -1821,6 +1832,162 @@ def api_latest_updates():
     except Exception as e:
         print(f"Erreur API updates: {e}")
         return jsonify({'version': 'v0.0.0', 'updates': []})
+
+def _read_changelog_raw():
+    """Lit CHANGELOG.md brut et retourne path + contenu + sections parsées (admin)."""
+    import re as _re
+    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path = os.path.join(project_root, 'CHANGELOG.md')
+    if not os.path.exists(path):
+        return path, '', []
+    with open(path, 'r', encoding='utf-8') as f:
+        content = f.read()
+    sections = []
+    current = None
+    entry_idx = 0
+    for line in content.split('\n'):
+        stripped = line.strip()
+        if stripped.startswith('## Version'):
+            if current is not None:
+                sections.append(current)
+            parts = stripped.split(' - ', 1)
+            v = parts[0].replace('## Version', '').strip()
+            date = parts[1].strip() if len(parts) > 1 else '—'
+            current = {'version': v, 'date': date, 'header': stripped, 'entries': []}
+            entry_idx = 0
+        elif stripped.startswith('- ') and current is not None:
+            raw = stripped[2:].strip()
+            tag = 'DEFAULT'
+            tm = _re.match(r'^(?:\*\*)?\[(\w+)\](?:\*\*)?\s*[—–-]?\s*', raw)
+            if tm:
+                tag = tm.group(1).upper()
+                raw_after = raw[tm.end():].strip()
+            else:
+                raw_after = raw
+            bm = _re.match(r'\*\*(.+?)\*\*', raw_after)
+            title = bm.group(1) if bm else raw_after.split('.')[0]
+            current['entries'].append({
+                'index': entry_idx,
+                'tag': tag,
+                'line': stripped,
+                'raw': raw_after,
+                'title': title,
+            })
+            entry_idx += 1
+    if current is not None:
+        sections.append(current)
+    return path, content, sections
+
+
+@app.route('/api/admin/changelog-editor', methods=['GET'])
+@require_login
+def api_admin_changelog_get():
+    """Retourne toutes les sections du CHANGELOG.md pour l'éditeur admin."""
+    if not session.get('user', {}).get('is_owner'):
+        return jsonify({'error': 'Forbidden'}), 403
+    try:
+        _, _, sections = _read_changelog_raw()
+        return jsonify({'sections': sections})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/admin/changelog-editor/entry', methods=['POST'])
+@require_login
+def api_admin_changelog_add_entry():
+    """Ajoute une entrée dans le CHANGELOG.md."""
+    if not session.get('user', {}).get('is_owner'):
+        return jsonify({'error': 'Forbidden'}), 403
+    try:
+        data = request.get_json(silent=True) or {}
+        tag = (data.get('tag') or 'BOT').upper()
+        title = (data.get('title') or '').strip()
+        desc = (data.get('desc') or '').strip()
+        if not title:
+            return jsonify({'error': 'Titre requis'}), 400
+        entry_line = f'- [{tag}] **{title}**'
+        if desc:
+            entry_line += f'. {desc}'
+        if not entry_line.endswith('.'):
+            entry_line += '.'
+        path, content, sections = _read_changelog_raw()
+        if not sections:
+            today = datetime.now().strftime('%B %Y')
+            content = f'## Version v13.9.0 - {today}\n\n{entry_line}\n'
+        else:
+            first_header = sections[0]['header']
+            pos = content.find(first_header) + len(first_header)
+            content = content[:pos] + '\n' + entry_line + content[pos:]
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(content)
+        return jsonify({'success': True})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/admin/changelog-editor/entry', methods=['DELETE'])
+@require_login
+def api_admin_changelog_delete_entry():
+    """Supprime une entrée du CHANGELOG.md."""
+    if not session.get('user', {}).get('is_owner'):
+        return jsonify({'error': 'Forbidden'}), 403
+    try:
+        data = request.get_json(silent=True) or {}
+        version = data.get('version', '')
+        index = int(data.get('index', -1))
+        path, content, sections = _read_changelog_raw()
+        target = next((s for s in sections if s['version'] == version), None)
+        if not target or index < 0 or index >= len(target['entries']):
+            return jsonify({'error': 'Entrée introuvable'}), 404
+        target_line = target['entries'][index]['line']
+        lines = content.split('\n')
+        new_lines = []
+        removed = False
+        in_version = False
+        for line in lines:
+            stripped = line.strip()
+            if stripped == target['header']:
+                in_version = True
+            elif stripped.startswith('## Version') and stripped != target['header']:
+                in_version = False
+            if in_version and not removed and stripped == target_line:
+                removed = True
+                continue
+            new_lines.append(line)
+        if not removed:
+            return jsonify({'error': 'Ligne introuvable dans le fichier'}), 404
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(new_lines))
+        return jsonify({'success': True})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/admin/changelog-editor/version', methods=['POST'])
+@require_login
+def api_admin_changelog_add_version():
+    """Crée un nouveau header de version dans le CHANGELOG.md."""
+    if not session.get('user', {}).get('is_owner'):
+        return jsonify({'error': 'Forbidden'}), 403
+    try:
+        data = request.get_json(silent=True) or {}
+        version = (data.get('version') or '').strip()
+        date = (data.get('date') or '').strip()
+        if not version:
+            return jsonify({'error': 'Version requise'}), 400
+        if not version.startswith('v'):
+            version = 'v' + version
+        if not date:
+            date = datetime.now().strftime('%B %Y')
+        new_header = f'## Version {version} - {date}\n\n'
+        path, content, _ = _read_changelog_raw()
+        content = new_header + content
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(content)
+        return jsonify({'success': True})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 
 @app.route('/api/maintenance-history')
 def api_maintenance_history():

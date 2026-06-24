@@ -130,6 +130,7 @@
             <a onclick="show('maintenance')">🔧 Maintenance</a>
             <a onclick="show('broadcast')">📢 Broadcast</a>
             <a onclick="show('sessions')">🔑 Sessions Temp</a>
+            <a onclick="show('changelog')">📝 Changelog</a>
         </aside>
 
         <main class="content">
@@ -365,6 +366,45 @@
                     <p style="color: #64748b; font-style: italic;">Aucune session active</p>
                 </div>
             </div>
+
+            <!-- ===== SECTION CHANGELOG ===== -->
+            <div id="changelog" class="section">
+                <h2>📝 Éditeur de Changelog</h2>
+
+                <!-- Créer une nouvelle version -->
+                <div style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.25);border-radius:12px;padding:1.2rem 1.4rem;margin-bottom:1.5rem;">
+                    <p style="margin:0 0 0.8rem;font-weight:700;color:#a5b4fc;font-size:0.95rem;">➕ Créer une nouvelle version</p>
+                    <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+                        <input type="text" id="cl-new-version" placeholder="v13.10.0" style="flex:1;min-width:120px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:0.55rem 0.9rem;color:#e2e8f0;font-size:0.9rem;">
+                        <input type="text" id="cl-new-date" placeholder="Juillet 2025" style="flex:1;min-width:120px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:0.55rem 0.9rem;color:#e2e8f0;font-size:0.9rem;">
+                        <button class="btn btn-primary" onclick="createChangelogVersion()" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);white-space:nowrap;">📌 Créer la version</button>
+                    </div>
+                </div>
+
+                <!-- Ajouter une entrée -->
+                <div style="background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:1.2rem 1.4rem;margin-bottom:1.5rem;">
+                    <p style="margin:0 0 0.8rem;font-weight:700;color:#6ee7b7;font-size:0.95rem;">✏️ Ajouter une entrée (dans la version la plus récente)</p>
+                    <div style="display:flex;gap:0.8rem;flex-wrap:wrap;margin-bottom:0.7rem;">
+                        <select id="cl-tag" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:0.55rem 0.9rem;color:#e2e8f0;font-size:0.9rem;min-width:130px;">
+                            <option value="BOT">🤖 BOT</option>
+                            <option value="FEATURE">✨ FEATURE</option>
+                            <option value="SITE">🌐 SITE</option>
+                            <option value="FIX">🔧 FIX</option>
+                        </select>
+                        <input type="text" id="cl-title" placeholder="Titre de la mise à jour" style="flex:2;min-width:200px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:0.55rem 0.9rem;color:#e2e8f0;font-size:0.9rem;">
+                    </div>
+                    <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+                        <input type="text" id="cl-desc" placeholder="Description courte (optionnelle)" style="flex:1;min-width:200px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:0.55rem 0.9rem;color:#e2e8f0;font-size:0.9rem;">
+                        <button class="btn btn-primary" onclick="addChangelogEntry()" style="background:linear-gradient(135deg,#10b981,#059669);white-space:nowrap;">➕ Ajouter l'entrée</button>
+                    </div>
+                </div>
+
+                <!-- Liste des entrées -->
+                <div id="changelog-list" style="display:flex;flex-direction:column;gap:0;">
+                    <p style="color:#64748b;font-style:italic;">Chargement...</p>
+                </div>
+            </div>
+
         </main>
     </div>
 
@@ -483,6 +523,7 @@
             if (id === 'stats') loadStats();
             if (id === 'maintenance') loadMaintenanceSection();
             if (id === 'sessions') loadTempSessions();
+            if (id === 'changelog') loadChangelog();
             if (id === 'timeline') {
                 loadTimeline();
                 startTimelineAutoRefresh();
@@ -850,13 +891,45 @@
                 });
                 const data = await res.json();
                 if (data.session_id) {
+                    const loginUrl = window.location.origin + '/temp-login';
+                    const permLabel = permission === 'admin' ? '👑 Admin' : '👁️ Lecture seule';
+                    showSessionModal(data.session_id, data.password, permLabel, loginUrl);
                     loadTempSessions();
                 } else {
-                    await showAlert('❌ Erreur création session');
+                    await showAlert('❌ Erreur: ' + (data.error || 'Création impossible'));
                 }
             } catch (e) {
                 await showAlert('❌ Erreur: ' + e.message);
             }
+        }
+
+        function showSessionModal(sessionId, password, permLabel, loginUrl) {
+            const overlay = document.getElementById('custom-modal-overlay');
+            const msgEl = document.getElementById('custom-modal-msg');
+            const cancelBtn = document.getElementById('custom-modal-cancel');
+            const okBtn = document.getElementById('custom-modal-ok');
+            cancelBtn.style.display = 'none';
+            okBtn.textContent = 'OK, j\'ai noté';
+            okBtn.style.background = '#3b82f6';
+            msgEl.innerHTML = `
+                <div style="text-align:left;">
+                    <div style="font-size:1.05rem;font-weight:700;margin-bottom:1rem;color:#e2e8f0;">✅ Session créée — ${permLabel}</div>
+                    <div style="background:rgba(255,255,255,0.07);border-radius:8px;padding:0.8rem 1rem;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                        <div><span style="color:#94a3b8;font-size:0.75rem;display:block;">🆔 ID</span><code style="font-size:1.1rem;font-weight:800;letter-spacing:0.1em;color:#93c5fd;">${sessionId}</code></div>
+                        <button onclick="navigator.clipboard.writeText('${sessionId}')" style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.4);color:#93c5fd;padding:0.25rem 0.6rem;border-radius:5px;cursor:pointer;font-size:0.75rem;">📋 Copier</button>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.07);border-radius:8px;padding:0.8rem 1rem;margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                        <div><span style="color:#94a3b8;font-size:0.75rem;display:block;">🔑 Mot de passe</span><code style="font-size:1rem;font-weight:700;color:#4ade80;">${password}</code></div>
+                        <button onclick="navigator.clipboard.writeText('${password}')" style="background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.35);color:#4ade80;padding:0.25rem 0.6rem;border-radius:5px;cursor:pointer;font-size:0.75rem;">📋 Copier</button>
+                    </div>
+                    <div style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.25);border-radius:8px;padding:0.6rem 0.9rem;margin-bottom:0.8rem;display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                        <div><span style="color:#60a5fa;font-size:0.72rem;">🌐 Lien de connexion</span><br><code style="font-size:0.78rem;color:#93c5fd;word-break:break-all;">${loginUrl}</code></div>
+                        <button onclick="navigator.clipboard.writeText('${loginUrl}')" style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.4);color:#93c5fd;padding:0.25rem 0.6rem;border-radius:5px;cursor:pointer;font-size:0.75rem;flex-shrink:0;">📋</button>
+                    </div>
+                    <p style="color:#fbbf24;font-size:0.82rem;margin:0;">⏳ Active dans 2 minutes — note bien ces infos, le mot de passe n'est affiché qu'une seule fois.</p>
+                </div>`;
+            _modalResolve = () => { overlay.classList.remove('active'); };
+            overlay.classList.add('active');
         }
 
         function renderSessionCards(sessions) {
@@ -1058,6 +1131,7 @@
             loadStats();
             loadTimeline();
             loadTempSessions();
+            loadChangelog();
             initDateDropdowns();
             
             // Load maintenance status
@@ -1073,6 +1147,114 @@
             }
         }
         
+        // ===== CHANGELOG EDITOR =====
+        async function loadChangelog() {
+            const list = document.getElementById('changelog-list');
+            if (!list) return;
+            list.innerHTML = '<p style="color:#64748b;">Chargement...</p>';
+            try {
+                const res = await fetch('/api/admin/changelog-editor', { credentials: 'include' });
+                const data = await res.json();
+                renderChangelog(data.sections || []);
+            } catch (e) {
+                list.innerHTML = '<p style="color:#f87171;">Erreur de chargement</p>';
+            }
+        }
+
+        function renderChangelog(sections) {
+            const list = document.getElementById('changelog-list');
+            if (!sections.length) {
+                list.innerHTML = '<p style="color:#64748b;font-style:italic;">Aucune entrée — créez d\'abord une version puis ajoutez des entrées.</p>';
+                return;
+            }
+            const TAG_C = { BOT:'#5865f2', SITE:'#10b981', WEB:'#10b981', FEATURE:'#a855f7', FIX:'#f59e0b', DEFAULT:'#667eea' };
+            const TAG_I = { BOT:'🤖', SITE:'🌐', WEB:'🌐', FEATURE:'✨', FIX:'🔧', DEFAULT:'📝' };
+            const esc = s => String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            list.innerHTML = sections.map(section => `
+                <div style="margin-bottom:1.8rem;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.3);border-radius:8px;padding:0.6rem 1rem;margin-bottom:0.7rem;">
+                        <span style="color:#a5b4fc;font-weight:700;font-size:0.95rem;">📌 ${esc(section.version)} — ${esc(section.date)}</span>
+                        <span style="color:#64748b;font-size:0.78rem;">${section.entries.length} entrée${section.entries.length!==1?'s':''}</span>
+                    </div>
+                    ${section.entries.length === 0 ? '<p style="color:#64748b;font-style:italic;font-size:0.83rem;margin:0 0 0.5rem 1rem;">Aucune entrée</p>' : ''}
+                    ${section.entries.map(e => {
+                        const col = TAG_C[e.tag] || TAG_C.DEFAULT;
+                        const ico = TAG_I[e.tag] || '📝';
+                        return `<div style="display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-left:3px solid ${col};border-radius:8px;padding:0.65rem 1rem;margin-bottom:0.45rem;gap:1rem;">
+                            <div style="flex:1;min-width:0;display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+                                <span style="background:${col}22;color:${col};border:1px solid ${col}44;border-radius:5px;font-size:0.7rem;font-weight:800;padding:0.15rem 0.5rem;white-space:nowrap;">${ico} ${esc(e.tag)}</span>
+                                <span style="color:#e2e8f0;font-weight:600;font-size:0.88rem;">${esc(e.title||'')}</span>
+                            </div>
+                            <button onclick="deleteChangelogEntry('${esc(section.version)}',${e.index})" style="background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.3);padding:0.3rem 0.7rem;border-radius:6px;cursor:pointer;font-size:0.78rem;flex-shrink:0;white-space:nowrap;">🗑️ Suppr.</button>
+                        </div>`;
+                    }).join('')}
+                </div>
+            `).join('');
+        }
+
+        async function addChangelogEntry() {
+            const tag = document.getElementById('cl-tag').value;
+            const title = document.getElementById('cl-title').value.trim();
+            const desc = document.getElementById('cl-desc').value.trim();
+            if (!title) { await showAlert('❌ Le titre est requis'); return; }
+            try {
+                const res = await fetch('/api/admin/changelog-editor/entry', {
+                    method: 'POST', credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tag, title, desc })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('cl-title').value = '';
+                    document.getElementById('cl-desc').value = '';
+                    loadChangelog();
+                } else {
+                    await showAlert('❌ ' + (data.error || 'Erreur'));
+                }
+            } catch (e) {
+                await showAlert('❌ Erreur: ' + e.message);
+            }
+        }
+
+        async function deleteChangelogEntry(version, index) {
+            if (!await showConfirm('⚠️ Supprimer cette entrée du changelog ?')) return;
+            try {
+                const res = await fetch('/api/admin/changelog-editor/entry', {
+                    method: 'DELETE', credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ version, index })
+                });
+                const data = await res.json();
+                if (data.success) { loadChangelog(); }
+                else { await showAlert('❌ ' + (data.error || 'Erreur')); }
+            } catch (e) {
+                await showAlert('❌ Erreur: ' + e.message);
+            }
+        }
+
+        async function createChangelogVersion() {
+            const version = document.getElementById('cl-new-version').value.trim();
+            const date = document.getElementById('cl-new-date').value.trim();
+            if (!version) { await showAlert('❌ Numéro de version requis (ex: v13.10.0)'); return; }
+            try {
+                const res = await fetch('/api/admin/changelog-editor/version', {
+                    method: 'POST', credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ version, date })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('cl-new-version').value = '';
+                    document.getElementById('cl-new-date').value = '';
+                    loadChangelog();
+                } else {
+                    await showAlert('❌ ' + (data.error || 'Erreur'));
+                }
+            } catch (e) {
+                await showAlert('❌ Erreur: ' + e.message);
+            }
+        }
+
         initAdmin();
     </script>
 
